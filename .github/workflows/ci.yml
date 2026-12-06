@@ -67,7 +67,7 @@ jobs:
         run: python benchmarks/benchmark_live.py --tick-seconds 2 --output-json logs/benchmark_live.json
       - name: Upload production-confidence artifacts
         if: matrix.python-version == '3.11'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: production-confidence-${{ github.run_id }}
           path: |
