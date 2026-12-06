@@ -1,11 +1,13 @@
 """HTTP control and observability surface for a running `LiveRuntime`.
 
 GET  /           live dashboard (HTML)
+GET  /events     Server-Sent Events stream of runtime snapshots (100 ms cadence)
 GET  /metrics    Prometheus text exposition
 GET  /health     status summary
 GET  /graph      nodes, topics, and subscriptions
 GET  /stats      full runtime snapshot (JSON)
 GET  /faults     recent structured faults
+GET  /node/<name>            full detail for one node (inputs, status, metrics)
 GET  /camera/<node>.mjpg     live stream of a camera node (multipart, one image per part)
 GET  /camera/<node>/latest   the newest frame of a camera node
 GET  /calibration            what each calibratable node can do, and the saved calibration
@@ -37,7 +39,10 @@ _MAX_BODY_BYTES = 64 * 1024
 _CAMERA_PATH = re.compile(r"^/camera/([A-Za-z0-9_.-]+?)(\.mjpg|/latest)$")
 _CALIBRATION_PATH = re.compile(r"^/calibration/([^/]+)$")
 _TOPIC_PATH = re.compile(r"^/topic/([^/]+)$")
+_NODE_PATH = re.compile(r"^/node/([^/]+)$")
 _BOUNDARY = "nervlynxframe"
+_SSE_INTERVAL_S = 0.1
+_ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
 class LiveHTTPServer(ThreadingHTTPServer):
@@ -73,7 +78,9 @@ def serve_live(
     "drive_topic": drive_topic if allow_control else None,
     "talk_topic": "agent.command" if allow_control and "agent.command" in topics else None,
   }
-  page = _DASHBOARD_HTML.replace("__CONFIG__", json.dumps(config)).encode("utf-8")
+  _html_path = _ASSETS_DIR / "dashboard.html"
+  _html_template = _html_path.read_text(encoding="utf-8") if _html_path.is_file() else _DASHBOARD_HTML_FALLBACK
+  page = _html_template.replace("__CONFIG__", json.dumps(config)).encode("utf-8")
 
   class Handler(BaseHTTPRequestHandler):
     def log_message(self, _format: str, *_args: object) -> None:
@@ -118,6 +125,8 @@ def serve_live(
       path = urlparse(self.path).path
       if path in ("/", "/index.html"):
         self._send(200, page, "text/html; charset=utf-8")
+      elif path == "/events":
+        self._sse_stream()
       elif path == "/metrics":
         self._send(200, runtime.metrics.render_prometheus().encode("utf-8"), "text/plain; version=0.0.4")
       elif path == "/health":
@@ -138,6 +147,8 @@ def serve_live(
         self._json(runtime.snapshot())
       elif path == "/faults":
         self._json([event.to_dict() for event in runtime.fault_events])
+      elif _NODE_PATH.match(path):
+        self._node_detail(unquote(_NODE_PATH.match(path).group(1)))
       elif _CAMERA_PATH.match(path):
         self._camera(*_CAMERA_PATH.match(path).groups())
       elif path == "/calibration":
@@ -214,6 +225,36 @@ def serve_live(
       path = write_calibration(config_path, patches)
       self._json({"ok": True, "saved": patches, "message": f"saved to {path.name}; it applies every time the robot starts"})
 
+    def _sse_stream(self) -> None:
+      self.send_response(200)
+      self.send_header("Content-Type", "text/event-stream")
+      self.send_header("Cache-Control", "no-store")
+      self.send_header("Connection", "keep-alive")
+      self.send_header("X-Accel-Buffering", "no")
+      self.end_headers()
+      try:
+        while not server.stopping.is_set():
+          snap = runtime.snapshot()
+          data = json.dumps(snap, default=str)
+          self.wfile.write(f"data: {data}\n\n".encode("utf-8"))
+          self.wfile.flush()
+          server.stopping.wait(_SSE_INTERVAL_S)
+      except (BrokenPipeError, ConnectionResetError, OSError):
+        return
+
+    def _node_detail(self, name: str) -> None:
+      snap = runtime.snapshot()
+      node_snap = snap.get("nodes", {}).get(name)
+      if node_snap is None:
+        self._json({"error": f"no node named {name!r}"}, 404)
+        return
+      input_payloads: dict[str, Any] = {}
+      for topic in node_snap.get("input_topics", []):
+        payload = runtime.last_payload(topic)
+        if payload is not None:
+          input_payloads[topic] = payload
+      self._json({**node_snap, "name": name, "input_payloads": input_payloads})
+
     def _camera(self, node_name: str, kind: str) -> None:
       buffer = getattr(runtime.nodes.get(node_name), "frame_buffer", None)
       if buffer is None:
@@ -289,7 +330,7 @@ def serve_live(
   return server
 
 
-_DASHBOARD_HTML = """<!doctype html>
+_DASHBOARD_HTML_FALLBACK = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NervLynx live</title>
 <style>

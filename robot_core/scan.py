@@ -55,9 +55,9 @@ def _identify_i2c(bus: I2CBus, address: int) -> Found:
       return Found("i2c", where, "ICM-20948 IMU", note="no built-in node yet")
     return Found("i2c", where, "unknown device (a DS3231 real-time clock often lives here)")
   if address in (0x28, 0x29) and _reg(bus, address, 0x00) == 0xA0:
-    return Found("i2c", where, "BNO055 absolute orientation IMU", note="no built-in node yet")
+    return Found("i2c", where, "BNO055 absolute orientation IMU", "bno055_imu", {"bus": 1, "address": address})
   if address == 0x29 and _reg(bus, address, 0xC0) == 0xEE:
-    return Found("i2c", where, "VL53L0X time-of-flight distance sensor", note="no built-in node yet")
+    return Found("i2c", where, "VL53L0X time-of-flight distance sensor", "vl53l0x_range", {"bus": 1, "address": address, "name": "front"})
   if address in (0x76, 0x77):
     chips = {0x60: "BME280 temperature/humidity/pressure", 0x58: "BMP280 temperature/pressure", 0x61: "BME680 environment"}
     chip = _reg(bus, address, 0xD0)

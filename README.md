@@ -69,6 +69,10 @@ saves them for that robot in `calibration.yaml`.
 
 ## Grow it
 
+- **Follow a line**: `nervlynx new tracer --template line-follower` uses three IR reflection
+  sensors and a P-controller; the simulator draws a curved line to follow.
+- **Follow a wall**: `nervlynx new corridor --template wall-follower` keeps a fixed
+  distance from the right wall with a PD controller; works with HC-SR04 or VL53L0X.
 - **Follow a person**: `nervlynx new buddy --template follow-me` uses a camera and the
   `detector` node (YOLOX on the CPU, Hailo on a Pi AI HAT+, TensorRT on an Orin NX); the
   simulator has a person to follow.
@@ -76,7 +80,8 @@ saves them for that robot in `calibration.yaml`.
   forward one metre", offline or through any OpenAI-compatible LLM that can only call
   bounded skills ([docs/AGENTS.md](docs/AGENTS.md)).
 - **More hardware**: PCA9685 servos, NMEA GPS, LD19/RPLidar LiDAR with a scan view, wheel
-  odometry, and an ESP32 motor controller, each with a simulated twin.
+  odometry, wheel encoders with closed-loop speed control, VL53L0X time-of-flight range,
+  BNO055 absolute-orientation IMU, and an ESP32 motor controller, each with a simulated twin.
 - **Several computers, one robot**: place heavy nodes on an Orin or a laptop and the mesh
   carries topics, camera frames, and a robot-wide e-stop between them
   ([docs/MESH.md](docs/MESH.md)).
@@ -92,7 +97,7 @@ saves them for that robot in `calibration.yaml`.
 
 ## Why NervLynx
 
-- **Beginner-first CLI**: `nervlynx new / sim / validate / doctor / scan / deploy / run / fleet / models`, with a plain-English fix for every setup problem it finds
+- **Beginner-first CLI**: `nervlynx new / sim / validate / test / doctor / scan / deploy / run / fleet / models`, with a plain-English fix for every setup problem it finds
 - **Nodes are functions**: `@node` in `nodes/*.py`, no packaging; stale sensor data pauses the node so the drive deadman stops the robot
 - **Simulate before you solder**: a 2D world with obstacles, ultrasonic-style range sensors, collisions, and a live top-down view
 - **Live robot runtime**: run graphs continuously with fixed-rate control loops, a live dashboard with a touch joystick and camera streams, and a trace plus report for every session

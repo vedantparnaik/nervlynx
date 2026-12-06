@@ -1,0 +1,75 @@
+name: __PROJECT_NAME__
+description: >
+  Follows a dark line on a light surface using three IR sensors and a P-controller.
+  Try it in the simulator:  nervlynx sim   (then open http://127.0.0.1:9120/)
+  On the Raspberry Pi:      nervlynx run
+
+runtime:
+  latest_topics: [ir.left, ir.centre, ir.right]
+
+safety:
+  stale_after_s: 0.3
+
+hardware:
+  backend: auto                  # real GPIO on a Pi, mock pins on a laptop
+
+nodes:
+  # Your line-following logic: edit nodes/follow_line.py
+  - plugin: follow_line
+    params:
+      cruise: 0.35               # forward speed while on the line
+      turn_gain: 0.7             # how aggressively to steer
+
+  # Two DC motors on an L298N. BCM pin numbers; see README.md for the wiring.
+  - name: drive
+    plugin: skid_steer_drive
+    rate_hz: 50
+    critical: true
+    params:
+      driver: l298n
+      max_speed: 0.5
+      deadman_s: 0.3
+      left:
+        - {name: left, in1: 5, in2: 6, en: 12}
+      right:
+        - {name: right, in1: 20, in2: 21, en: 13}
+
+  # Real IR sensors on the robot (TCRT5000 or similar, LOW = on line)
+  # Three sensors: left (GPIO17), centre (GPIO27), right (GPIO22)
+  - name: ir_sensors
+    plugin: ir_line_sensors
+    only: robot
+    rate_hz: 50
+    params:
+      sensors:
+        - {name: left,   pin: 17, invert: true}
+        - {name: centre, pin: 27, invert: true}
+        - {name: right,  pin: 22, invert: true}
+
+  # Simulated line, robot, and IR sensors — only in `nervlynx sim`
+  - name: sim
+    plugin: skid_steer_sim
+    only: sim
+    rate_hz: 50
+    params:
+      world:
+        width_m: 3.0
+        height_m: 3.0
+        # Line is defined as a list of waypoints; the sim draws it and publishes
+        # ir.left, ir.centre, ir.right as the robot crosses it.
+        line:
+          - [0.3, 0.5]
+          - [0.8, 0.5]
+          - [1.2, 1.0]
+          - [1.6, 1.5]
+          - [2.0, 1.5]
+          - [2.4, 1.0]
+          - [2.7, 0.5]
+        line_width_m: 0.03
+        sensor_spacing_m: 0.025   # gap between adjacent IR sensors
+      start: [0.3, 0.5, 0.0]
+      range_sensors: []           # no ultrasonic needed for line following
+
+test:
+  duration_s: 20
+  max_collisions: 0

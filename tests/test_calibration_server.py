@@ -105,6 +105,7 @@ def test_saving_with_nothing_calibrated_says_so(robot) -> None:
 
 
 def test_dashboard_ships_the_wizard() -> None:
-  from robot_core.server import _DASHBOARD_HTML
+  from robot_core.server import _ASSETS_DIR, _DASHBOARD_HTML_FALLBACK
 
-  assert 'id="calib"' in _DASHBOARD_HTML and "loadCalibration()" in _DASHBOARD_HTML
+  html = (_ASSETS_DIR / "dashboard.html").read_text(encoding="utf-8") if (_ASSETS_DIR / "dashboard.html").is_file() else _DASHBOARD_HTML_FALLBACK
+  assert 'id="calib"' in html and "loadCalibration()" in html

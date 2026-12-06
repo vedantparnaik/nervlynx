@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import shutil
 import signal
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,6 +26,85 @@ from robot_core.server import serve_live
 from robot_core.systemd import DEFAULT_TIMEOUT_S, start_systemd_watchdog
 
 STRICT_FAULT_KINDS = ("node_error", "watchdog", "stall", "estop", "setup_failed")
+
+
+def _reload_node_file(path: Path, runtime: Any) -> int:
+  """Reload one nodes/*.py file and swap any matching FunctionNode._fn in the runtime.
+
+  Returns the number of nodes updated.  Swapping _fn is the only mutation: the node's
+  state dict, stale timers, and metrics are all preserved across the reload.
+  Errors in the new code are silently swallowed so a syntax mistake never crashes the sim.
+  """
+  from robot_core.node_api import NODE_ATTR, FunctionNode, NodeSpec
+
+  spec = importlib.util.spec_from_file_location(path.stem, path)
+  if spec is None or spec.loader is None:
+    return 0
+  mod = importlib.util.module_from_spec(spec)
+  try:
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+  except Exception:  # noqa: BLE001 — user code errors must not kill the watcher
+    return 0
+
+  new_fns: dict[str, Any] = {}
+  for attr_name in dir(mod):
+    try:
+      obj = getattr(mod, attr_name)
+    except Exception:  # noqa: BLE001
+      continue
+    node_s = getattr(obj, NODE_ATTR, None)
+    if isinstance(node_s, NodeSpec):
+      new_fns[node_s.name] = obj
+
+  swapped = 0
+  for node in runtime.nodes.values():
+    if isinstance(node, FunctionNode) and node.spec.name in new_fns:
+      node._fn = new_fns[node.spec.name]
+      swapped += 1
+  return swapped
+
+
+def _start_hot_reload(config: Path, runtime: Any, echo: Callable[[str], Any]) -> threading.Thread | None:
+  """Watch nodes/*.py for mtime changes and hot-reload @node functions live.
+
+  Only active in `sim` mode with a real clock (not --fast), where the developer is
+  iterating at their laptop.  Returns the daemon watcher thread, or None if there is
+  nothing to watch.
+  """
+  nodes_dir = config.parent / "nodes"
+  if not nodes_dir.is_dir():
+    return None
+
+  mtimes: dict[Path, float] = {}
+  for py_file in sorted(nodes_dir.glob("*.py")):
+    if not py_file.name.startswith("_"):
+      try:
+        mtimes[py_file] = py_file.stat().st_mtime
+      except OSError:
+        pass
+
+  if not mtimes:
+    return None
+
+  def _watch() -> None:
+    while not runtime.stopping:
+      time.sleep(0.5)
+      for py_file in list(mtimes):
+        try:
+          mtime = py_file.stat().st_mtime
+        except OSError:
+          continue
+        if mtime != mtimes[py_file]:
+          mtimes[py_file] = mtime
+          count = _reload_node_file(py_file, runtime)
+          if count:
+            echo(f"hot_reload: {py_file.name} → {count} node{'s' if count != 1 else ''} updated")
+          else:
+            echo(f"hot_reload: {py_file.name} changed (no matching nodes or parse error)")
+
+  t = threading.Thread(target=_watch, name="nervlynx-hot-reload", daemon=True)
+  t.start()
+  return t
 
 
 @dataclass
@@ -123,6 +204,10 @@ def run_session(config: Path, opts: SessionOptions, echo: Callable[[str], Any]) 
       return 1
     shown = "127.0.0.1" if opts.host in ("0.0.0.0", "") else opts.host
     echo(f"dashboard=http://{shown}:{opts.port}/ metrics=http://{shown}:{opts.port}/metrics control={'on' if opts.allow_control else 'off'}")
+
+  # Hot-reload: watch nodes/*.py for changes in interactive sim (not --fast, not CI)
+  if opts.mode == "sim" and not clock.simulated:
+    _start_hot_reload(config, runtime, echo)
 
   previous: dict[int, Any] = {}
   for sig in (signal.SIGINT, signal.SIGTERM):

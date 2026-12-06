@@ -149,6 +149,99 @@ def run(
   raise typer.Exit(code=run_session(config, opts, typer.echo))
 
 
+@app.command("test")
+def test_robot(
+  config: Path = typer.Argument(DEFAULT_CONFIG, help="Robot config to test."),
+  duration_s: float = typer.Option(30.0, "--duration-s", help="Simulated seconds to run."),
+  quiet: bool = typer.Option(False, "--quiet", help="Only print PASS/FAIL, not the full report."),
+) -> None:
+  """Run the simulator in fast mode and check test: assertions from robot.yaml.
+
+  Add a `test:` section to robot.yaml:
+
+  \\b
+    test:
+      duration_s: 30          # override --duration-s
+      max_collisions: 0       # fail if the robot bumps anything
+      min_distance_m: 2.0     # fail if it drove less than this far
+      max_node_errors: 0      # fail on any node exception
+
+  Exits 0 on PASS, 1 on FAIL, 2 on config errors.
+  """
+  import yaml
+
+  from robot_core.session import SessionOptions, run_session
+
+  _require_config(config)
+  try:
+    raw = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
+  except (OSError, yaml.YAMLError) as exc:
+    typer.echo(f"{config}: cannot read: {exc}")
+    raise typer.Exit(code=2)
+
+  test_cfg: dict = raw.get("test") or {}
+  run_secs = float(test_cfg.get("duration_s", duration_s))
+  max_collisions: int | None = test_cfg.get("max_collisions")
+  min_distance_m: float | None = test_cfg.get("min_distance_m")
+  max_node_errors: int | None = test_cfg.get("max_node_errors")
+
+  import io
+
+  buf = io.StringIO()
+
+  def _echo(msg: str) -> None:
+    buf.write(msg + "\n")
+    if not quiet:
+      typer.echo(msg)
+
+  opts = SessionOptions(
+    mode="sim",
+    duration_s=run_secs,
+    sim_time=True,
+    no_server=True,
+    allow_control=False,
+    strict=False,
+    quiet=True,
+    fail_on_collision=False,
+  )
+  rc = run_session(config, opts, _echo)
+
+  output = buf.getvalue()
+  failures: list[str] = []
+
+  if rc not in (0, 2):
+    failures.append(f"sim exited with code {rc}")
+
+  if max_collisions is not None:
+    import re as _re
+    m = _re.search(r"collisions[:\s]+(\d+)", output, _re.IGNORECASE)
+    actual = int(m.group(1)) if m else 0
+    if actual > max_collisions:
+      failures.append(f"collisions {actual} > max_collisions {max_collisions}")
+
+  if min_distance_m is not None:
+    import re as _re
+    m = _re.search(r"distance[_\s]*m[:\s]+([\d.]+)", output, _re.IGNORECASE)
+    actual_d = float(m.group(1)) if m else 0.0
+    if actual_d < min_distance_m:
+      failures.append(f"distance {actual_d:.2f} m < min_distance_m {min_distance_m}")
+
+  if max_node_errors is not None:
+    import re as _re
+    m = _re.search(r"node_error[s]?[:\s]+(\d+)", output, _re.IGNORECASE)
+    actual_e = int(m.group(1)) if m else 0
+    if actual_e > max_node_errors:
+      failures.append(f"node_errors {actual_e} > max_node_errors {max_node_errors}")
+
+  if failures:
+    typer.echo(f"\nFAIL  {config}")
+    for f in failures:
+      typer.echo(f"  - {f}")
+    raise typer.Exit(code=1)
+  else:
+    typer.echo(f"\nPASS  {config}  ({run_secs:.0f} s simulated)")
+
+
 def _write(path: Path, content: str) -> None:
   path.parent.mkdir(parents=True, exist_ok=True)
   path.write_text(content, encoding="utf-8")
