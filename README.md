@@ -100,6 +100,24 @@ saves them for that robot in `calibration.yaml`.
   health-checks each one, and rolls back any that come up unhealthy
   ([docs/FLEET.md](docs/FLEET.md)).
 
+## Use it with Claude
+
+The repository ships a [Claude Code](https://claude.com/claude-code) skill,
+[`.claude/skills/nervlynx/SKILL.md`](.claude/skills/nervlynx/SKILL.md), that teaches Claude
+the NervLynx loop: create a project from a template, write `@node` functions, run
+`validate`, `test`, and the simulator, and on the robot `bringup`, `identify`, and
+`deploy`, asking before anything turns a motor. Claude Code picks it up when you work in
+this repository. To use it in your own projects:
+
+```bash
+mkdir -p ~/.claude/skills/nervlynx
+curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/.claude/skills/nervlynx/SKILL.md \
+  -o ~/.claude/skills/nervlynx/SKILL.md
+```
+
+Then ask Claude something like "make me a wall-following robot and test it in the
+simulator".
+
 ## Demo
 
 ![NervLynx quickstart terminal demo](docs/assets/nervlynx-demo.gif)
