@@ -21,7 +21,10 @@ class Sink(LiveNode):
 
 def request(base: str, path: str, body: dict | None = None, headers: dict | None = None) -> tuple[int, str]:
   data = None if body is None else json.dumps(body).encode("utf-8")
-  req = Request(base + path, data=data, headers=headers or {}, method="POST" if body is not None else "GET")
+  headers = dict(headers or {})
+  if body is not None:
+    headers.setdefault("Content-Type", "application/json")
+  req = Request(base + path, data=data, headers=headers, method="POST" if body is not None else "GET")
   try:
     with urlopen(req, timeout=3) as resp:
       return resp.status, resp.read().decode("utf-8")
@@ -104,3 +107,26 @@ def test_malformed_body_is_rejected(live) -> None:
   with pytest.raises(HTTPError) as exc:
     urlopen(req, timeout=3)
   assert exc.value.code == 400
+
+
+def test_a_page_on_another_site_cannot_drive_the_robot(live) -> None:
+  rt, sink, start = live
+  base = start(allow_control=True)
+  command = {"topic": "cmd.drive", "schema": "DriveCommand", "payload": {"left": 1.0, "right": 1.0}}
+  # What a browser sends for a cross-site page without asking the server first.
+  assert request(base, "/publish", command, {"Content-Type": "text/plain"})[0] == 415
+  assert request(base, "/publish", command, {"Content-Type": "application/x-www-form-urlencoded"})[0] == 415
+  assert request(base, "/estop/clear", {}, {"Content-Type": "text/plain"})[0] == 415
+  # A JSON request that names another origin (it got past a preflight somehow) is refused too.
+  assert request(base, "/publish", command, {"Origin": "https://evil.example"})[0] == 403
+  rt.step()
+  assert sink.payloads == []
+  # The dashboard's own requests still work, with or without an Origin header.
+  host = base.removeprefix("http://")
+  assert request(base, "/publish", command, {"Origin": base})[0] == 200
+  assert request(base, "/publish", command, {"Origin": f"http://{host.upper()}"})[0] == 200
+  assert request(base, "/publish", command)[0] == 200
+  # The e-stop stays reachable from anywhere, in any form.
+  assert request(base, "/estop", {}, {"Content-Type": "text/plain", "Origin": "https://evil.example"})[0] == 200
+  rt.step()
+  assert len(sink.payloads) == 3 and rt.estop_engaged

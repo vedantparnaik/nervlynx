@@ -5,6 +5,10 @@ prebuilt wheels for aarch64 and armv7, so it installs without compiling on a Pi 
 Orin. Every message of robot R is put under the key `nervlynx/R/<kind>/<topic>`; e-stops
 and heartbeats are sent at real-time priority without batching. With no `connect:`
 endpoints, peers find each other by multicast scouting on the local network.
+
+A device with no `listen:` endpoints listens on `tcp/0.0.0.0:0` (any IPv4 address, a free
+port) instead of Zenoh's own default, `tcp/[::]:0`, which fails to open on the many Pi
+images that switch IPv6 off.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ from typing import Any, Callable, Iterable
 
 from robot_core.mesh import MeshTransport
 
+DEFAULT_LISTEN = "tcp/0.0.0.0:0"
 _UNSAFE = re.compile(r"[*$?#]")
 
 
@@ -54,8 +59,7 @@ class ZenohTransport(MeshTransport):
     conf.insert_json5("mode", json.dumps("peer"))
     if self.connect:
       conf.insert_json5("connect/endpoints", json.dumps(self.connect))
-    if self.listen:
-      conf.insert_json5("listen/endpoints", json.dumps(self.listen))
+    conf.insert_json5("listen/endpoints", json.dumps(self.listen or [DEFAULT_LISTEN]))
     conf.insert_json5("scouting/multicast/enabled", json.dumps(self.scouting))
     self._session = zenoh.open(conf)
     self._urgent = {"priority": zenoh.Priority.REAL_TIME, "express": True}
