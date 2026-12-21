@@ -1,4 +1,8 @@
-# NervLynx v0.2 Roadmap
+# NervLynx Roadmap
+
+Status as of December 2026 (v0.2.0 plus the unreleased work in [CHANGELOG.md](CHANGELOG.md)).
+Everything ticked below is implemented and tested in CI against simulators and stand-ins
+for hardware libraries; anything that needs a real robot to prove it has its own unticked line.
 
 ## Goals
 
@@ -55,10 +59,10 @@
 Phase 1 (Raspberry Pi 4/5) and most of phase 2 are in:
 - [x] Core install is PyYAML + Typer; ZMQ and Cap'n Proto are extras (nothing to compile on a Zero 2 W).
 - [x] `hardware.backend: auto` (gpiozero/lgpio on any Pi including the Pi 5, mock elsewhere).
-- [x] `nervlynx doctor`, `scan`, `new` (obstacle-avoider, teleop, follow-me), `validate`, `sim`, `run`, `deploy`, `logs`, `pull`, `fleet`, `models`.
+- [x] `nervlynx doctor`, `scan`, `new` (obstacle-avoider, teleop, line-follower, wall-follower, follow-me), `validate`, `sim`, `test`, `run`, `deploy`, `logs`, `pull`, `fleet`, `models`, `bringup`, `identify`.
 - [x] `@node` functions in `nodes/*.py`; stale inputs pause the node; `only: sim|robot` for one config in both places.
 - [x] 2D sim world with ultrasonic-style range sensors and collisions; dashboard world view, touch joystick, camera streams.
-- [x] L298N, HC-SR04, MPU6050, and camera (picamera2/OpenCV) nodes with mock twins; latest-value topics and a bounded inbox.
+- [x] L298N, HC-SR04, VL53L0X, MPU6050, BNO055, wheel encoder, and camera (picamera2/OpenCV) nodes with mock twins; latest-value topics and a bounded inbox.
 
 Next, in board order:
 - [x] Lazy `robot_core` exports: `import nervlynx` loads 5 modules instead of 31 (about 5x faster start-up); built-in drivers load only when a config uses them.
@@ -72,6 +76,9 @@ Next, in board order:
 - [ ] Run the Hailo and TensorRT engines and slam_toolbox/Nav2 through the bridge on real hardware.
 - [x] Skills, a plain-language/LLM agent that can only call them, dashboard Talk panel, and on-robot voice, all behind the same safety layers (`docs/AGENTS.md`).
 - [x] Teams: `nervlynx fleet` deploys with health checks and automatic rollback, per-robot overlays, over-the-air upgrades, a Pi installer, an SD image workflow, and remote access over Tailscale (`docs/FLEET.md`).
+- [x] Claude Code skill for building, testing, and deploying NervLynx projects (`.claude/skills/nervlynx/SKILL.md`).
+- [x] Dashboard rejects cross-origin and non-JSON control requests; Zenoh mesh listens on IPv4 by default.
+- [x] SD card image on Raspberry Pi OS Lite (Trixie, 64-bit) from the `pi-image` workflow; the installer supports Bookworm and Trixie.
 - [ ] First hardware pass of every driver on a Pi 5 (all of them are tested against stand-ins for their libraries so far).
 
 ## Good first issues
