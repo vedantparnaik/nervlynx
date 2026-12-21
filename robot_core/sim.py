@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections import deque
 from dataclasses import dataclass
 from typing import Any, Iterable
 
@@ -371,7 +372,10 @@ class SkidSteerSim(LiveNode):
 
   Wheel speed follows duty with a static-friction threshold and a time constant; body speed
   and yaw rate come from the side speeds and track width. Publishes pose and velocity on
-  `odom_topic`.
+  `odom_topic`. `latency_s` delays every duty change (motor driver, gearbox backlash, and
+  sensing together), and `side_balance` b makes the right side b faster and the left side
+  b slower than the duty says (a fraction, e.g. 0.03), so the robot drifts like a real one
+  whose motors do not match. `nervlynx identify` measures all of these on the real robot.
 
   With `world`, the robot (a circle of `robot_radius_m`) starts at `start` ([x, y,
   heading_deg], default the arena centre facing +x), is stopped by walls and obstacles
@@ -391,6 +395,8 @@ class SkidSteerSim(LiveNode):
     track_width_m: float = 0.25,
     time_constant_s: float = 0.15,
     stiction_duty: float = 0.15,
+    latency_s: float = 0.0,
+    side_balance: float = 0.0,
     odom_every_n_ticks: int = 5,
     world: dict[str, Any] | None = None,
     robot_radius_m: float = 0.12,
@@ -407,6 +413,10 @@ class SkidSteerSim(LiveNode):
       raise ValueError("stiction_duty must be in [0, 1)")
     if robot_radius_m <= 0:
       raise ValueError("robot_radius_m must be > 0")
+    if not 0.0 <= latency_s <= 1.0:
+      raise ValueError("latency_s must be in [0, 1]")
+    if not -0.5 < side_balance < 0.5:
+      raise ValueError("side_balance must be in (-0.5, 0.5)")
     self.world = SimWorld.from_dict(world) if world is not None else None
     self.sensors = [RangeSensorSpec.parse(raw, idx) for idx, raw in enumerate(range_sensors or [])]
     if self.sensors and self.world is None:
@@ -425,6 +435,9 @@ class SkidSteerSim(LiveNode):
     self.track_width_m = track_width_m
     self.time_constant_s = time_constant_s
     self.stiction_duty = stiction_duty
+    self.latency_ns = int(round(latency_s * 1e9))
+    self.side_balance = float(side_balance)
+    self._pending_duty: deque[tuple[int, tuple[float, float]]] = deque()
     self.odom_every_n_ticks = max(1, int(odom_every_n_ticks))
     self.range_every_n_ticks = max(1, int(range_every_n_ticks))
     self.robot_radius_m = float(robot_radius_m)
@@ -594,7 +607,11 @@ class SkidSteerSim(LiveNode):
   def on_message(self, msg: RuntimeMessage, ctx: NodeContext) -> Iterable[Output] | None:
     p = msg.payload
     if "left_applied" in p and "right_applied" in p:
-      self.duty = (float(p["left_applied"]), float(p["right_applied"]))
+      duty = (float(p["left_applied"]), float(p["right_applied"]))
+      if self.latency_ns:
+        self._pending_duty.append((ctx.now_ns + self.latency_ns, duty))
+      else:
+        self.duty = duty
     return None
 
   def _wheel_target(self, duty: float, moving: bool) -> float:
@@ -611,12 +628,14 @@ class SkidSteerSim(LiveNode):
     dt = 0.0 if self._last_ns is None else (now - self._last_ns) / 1e9
     self._last_ns = now
     self._ticks += 1
+    while self._pending_duty and self._pending_duty[0][0] <= now:
+      self.duty = self._pending_duty.popleft()[1]
     if dt > 0 and self.world is not None and self.world.targets:
       self._move_targets(dt)
     if dt > 0:
       alpha = 1.0 - math.exp(-dt / self.time_constant_s)
-      for idx in (0, 1):
-        target = self._wheel_target(self.duty[idx], abs(self.wheel_speed[idx]) > 1e-3)
+      for idx, gain in ((0, 1.0 - self.side_balance), (1, 1.0 + self.side_balance)):
+        target = self._wheel_target(self.duty[idx], abs(self.wheel_speed[idx]) > 1e-3) * gain
         self.wheel_speed[idx] += (target - self.wheel_speed[idx]) * alpha
       v_left, v_right = self.wheel_speed
       speed = (v_left + v_right) / 2.0
