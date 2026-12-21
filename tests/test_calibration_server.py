@@ -16,6 +16,8 @@ from robot_core.server import serve_live
 
 def request(base: str, path: str, body: dict | None = None, token: str | None = None) -> tuple[int, dict]:
   headers = {"X-NervLynx-Token": token} if token else {}
+  if body is not None:
+    headers["Content-Type"] = "application/json"
   data = None if body is None else json.dumps(body).encode("utf-8")
   req = Request(base + path, data=data, headers=headers, method="POST" if body is not None else "GET")
   try:

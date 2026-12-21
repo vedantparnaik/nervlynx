@@ -247,6 +247,77 @@ def _write(path: Path, content: str) -> None:
   path.write_text(content, encoding="utf-8")
 
 
+@app.command("bringup")
+def bringup_cmd(
+  config: Path = typer.Argument(DEFAULT_CONFIG, help="Robot config."),
+  motors: bool = typer.Option(False, "--motors", help="Also turn each motor briefly (wheels off the ground)."),
+  listen_s: float = typer.Option(3.0, "--listen-s", help="How long to listen to the sensors."),
+  motor_duty: float = typer.Option(0.35, "--motor-duty", help="Duty for the motor check."),
+  yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask before the motors turn; skip questions encoders cannot answer."),
+  run_dir: Optional[Path] = typer.Option(None, "--run-dir", help="Where to write bringup.md and bringup.json."),
+) -> None:
+  """Check every part robot.yaml says is wired: it sets up, its readings make sense, the
+  e-stop holds the motors and stops the heartbeat, and (with --motors) each motor turns the
+  right way. Writes a pass/fail report. Run it on the robot."""
+  from robot_core.bringup import BringupOptions, bringup_project
+
+  _require_config(config)
+  ask = None
+  if motors and not yes:
+    if not typer.confirm("Each motor will turn for a second. Are the wheels off the ground?", default=False):
+      raise typer.Exit(code=1)
+
+    def ask(question: str) -> bool | None:
+      answer = typer.prompt(f"{question} [y/n/s=not sure]", default="s").strip().lower()
+      return True if answer.startswith("y") else False if answer.startswith("n") else None
+
+  opts = BringupOptions(listen_s=listen_s, motors=motors, motor_duty=motor_duty, run_dir=run_dir)
+  code, _ = bringup_project(config, opts, typer.echo, ask)
+  raise typer.Exit(code=code)
+
+
+@app.command("identify")
+def identify_cmd(
+  config: Path = typer.Argument(DEFAULT_CONFIG, help="Robot config."),
+  sim: bool = typer.Option(False, "--sim", help="Measure the project's simulator instead (checks the fit; saves nothing)."),
+  drive: Optional[str] = typer.Option(None, "--drive", help="Which skid_steer_drive node to test (when there are several)."),
+  imu_topic: Optional[str] = typer.Option(None, "--imu-topic", help="Topic with gyro_dps for yaw rate (default: the config's IMU, if any)."),
+  imu_axis: int = typer.Option(2, "--imu-axis", help="Which gyro_dps axis is yaw, counter-clockwise positive (0, 1, or 2)."),
+  yaw_from_odom: bool = typer.Option(False, "--yaw-from-odom", help="Take yaw rate from odom (only when odom sees wheel slip: a tracker or SLAM, not wheel encoders)."),
+  duty_scale: float = typer.Option(1.0, "--duty-scale", help="Scale every test duty, e.g. 0.6 in a small room."),
+  no_save: bool = typer.Option(False, "--no-save", help="Report only; do not write calibration.yaml."),
+  yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask before the wheels turn."),
+  run_dir: Optional[Path] = typer.Option(None, "--run-dir", help="Where to write identify.md and identify.json."),
+) -> None:
+  """Drive the real robot through short test moves and fit the simulator to how it moved.
+
+  Measures stiction, top speed, response time, delay, effective track width, and drift,
+  then saves them for the project's skid_steer_sim node in calibration.yaml so
+  `nervlynx sim` and `nervlynx test` behave like this robot. Needs wheel odometry; an IMU
+  adds track width and drift. Every move stops on the e-stop or any drive command.
+  """
+  from robot_core.sysid import IdentifyOptions, identify_project
+
+  _require_config(config)
+  if not sim and not yes:
+    typer.echo("The robot will creep, drive about 1 m forward and back, and spin in place, for about a minute.")
+    typer.echo("Put it on the floor with 1.5 m clear in front and behind, keep the e-stop in reach.")
+    if not typer.confirm("Start?", default=False):
+      raise typer.Exit(code=1)
+  opts = IdentifyOptions(
+    sim=sim,
+    drive=drive,
+    imu_topic=imu_topic,
+    imu_axis=imu_axis,
+    yaw_from_odom=yaw_from_odom,
+    duty_scale=duty_scale,
+    save=not no_save,
+    run_dir=run_dir,
+  )
+  code, _ = identify_project(config, opts, typer.echo)
+  raise typer.Exit(code=code)
+
+
 @app.command("init")
 def init_project(
   project_name: str = typer.Argument(..., help="Plugin-pack project directory name."),

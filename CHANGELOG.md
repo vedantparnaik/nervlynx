@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`nervlynx identify`** ([docs/BRINGUP.md](docs/BRINGUP.md)): drives the robot through bounded drive calibration tests (a breakaway ramp, three straight speeds there and back, spins both ways) and fits the simulator's plant to what wheel odometry and the IMU saw: stiction, top speed, time constant, delay, effective track width, and side imbalance. It reports how far the simulator was from the robot before and after, replaying the same duties, and saves the fit for the project's `skid_steer_sim` node in `calibration.yaml`. `--sim` checks the fit against the project's own simulator.
+- **`nervlynx bringup`**: starts only the hardware nodes and checks each one: it sets up (a failing part is reported and the rest still run), its readings make sense at rest, the e-stop holds every motor at zero and stops the heartbeat, and with `--motors` each motor turns forward (confirmed by encoders, or by the person watching). Writes `bringup.md` and `bringup.json`; exits 1 on any failure.
+- `skid_steer_sim` `latency_s` (dead time before a duty change takes effect) and `side_balance` (mismatched sides, so the robot drifts). Both off by default.
+
+### Security
+
+- The dashboard refuses control requests (everything but `POST /estop`) that are not `Content-Type: application/json` or that name another `Origin`. Before, with control on and no token, a web page on another site open in a browser on the same network could drive the robot.
+
+### Fixed
+
+- The Zenoh mesh transport listens on `tcp/0.0.0.0:0` when no `listen:` endpoints are given, instead of Zenoh's default `tcp/[::]:0`, which fails on hosts with IPv6 switched off.
+
 - **systemd watchdog** (`robot_core/systemd.py`): under a unit with `NotifyAccess=main`, NervLynx arms systemd's watchdog once the executor is stepping (so slow start-up never trips it) and feeds it while steps complete. If the executor stops for about `runtime.systemd_watchdog_s` (default 5 s; `null` turns it off), systemd kills the process with every thread's stack in the journal (faulthandler) and `Restart=on-failure` starts it again; shutdown gets a fixed 30 s budget instead. A unit's own `WatchdogSec=` is honoured. The units from `nervlynx deploy --service`, `nervlynx fleet`, and `deploy/systemd/` now set `NotifyAccess=main` and `TimeoutAbortSec=5` (deploy with `--service` again to update an installed one). A `systemd-watchdog` CI job checks it against real systemd: a slow start and a healthy run are left alone, a frozen process and a hung control loop are restarted, and a normal stop still writes its report.
 - **`heartbeat`** node: a square wave on a GPIO pin while the robot may move, held low on e-stop, from the moment the stall guard fires, and at shutdown, so a small circuit (a retriggerable monostable or a microcontroller) can cut motor power when the edges stop, even if the software has crashed or frozen. Wiring notes are in [docs/LIVE_RUNTIME.md](docs/LIVE_RUNTIME.md).
 - Validation rejects a GPIO pin claimed by two nodes that run at the same time on the same computer; nodes report their pins through `LiveNode.gpio_pins()` (the drive, `hcsr04_range`, and `heartbeat` do).

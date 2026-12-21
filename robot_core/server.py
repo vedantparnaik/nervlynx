@@ -20,6 +20,12 @@ POST /calibration/save                   write calibration.yaml; requires contro
 
 Control access means the server was started with `allow_control=True` and, if a token
 is configured, the request carries it (header `X-NervLynx-Token` or `?token=`).
+
+Every POST except /estop must also be sent as `Content-Type: application/json` and, if the
+request names an `Origin`, come from the dashboard's own origin. A web page on another site
+can then not drive the robot through a phone's or laptop's browser: browsers send such a
+page's cross-site POSTs only as form or plain-text bodies unless the server agrees first,
+and this server never agrees.
 """
 
 from __future__ import annotations
@@ -104,6 +110,18 @@ def serve_live(
         return True
       supplied = self.headers.get("X-NervLynx-Token") or parse_qs(urlparse(self.path).query).get("token", [""])[0]
       return hmac.compare_digest(supplied.encode("utf-8"), control_token.encode("utf-8"))
+
+    def _same_origin(self) -> bool:
+      """True unless the request names an Origin other than the one this page is served from."""
+      origin = self.headers.get("Origin")
+      if origin is None:
+        return True
+      host = self.headers.get("Host")
+      parsed = urlparse(origin)
+      return host is not None and parsed.scheme in ("http", "https") and parsed.netloc.lower() == host.lower()
+
+    def _is_json(self) -> bool:
+      return (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() == "application/json"
 
     def _body(self) -> dict[str, Any] | None:
       try:
@@ -301,6 +319,12 @@ def serve_live(
       calibration = _CALIBRATION_PATH.match(path)
       if path not in ("/estop/clear", "/publish") and calibration is None:
         self._json({"error": "not found"}, 404)
+        return
+      if not self._same_origin():
+        self._json({"error": "cross-origin control requests are refused"}, 403)
+        return
+      if not self._is_json():
+        self._json({"error": "control requests must be sent as Content-Type: application/json"}, 415)
         return
       if not self._authorised():
         self._json({"error": "control is disabled or the token is missing/invalid"}, 403)
