@@ -43,8 +43,11 @@
 - [ ] Heartbeat cut-off circuit tested on a real robot.
 - [x] GPIO backends and BTS7960/TB6612 skid-steer drive with a simulated plant.
 - [x] Live dashboard, teleop, Prometheus metrics, and `robot-core top`.
-- [ ] Wheel encoder / IMU sensor nodes and closed-loop speed control.
-- [ ] Camera source node (V4L2/MJPEG) with frame-rate and latency metrics.
+- [x] Wheel encoder and IMU sensor nodes (`wheel_encoder`, `mpu6050_imu`, `bno055_imu`).
+- [ ] Closed-loop wheel speed control.
+- [x] Camera source node (picamera2/OpenCV) with frame-rate metrics.
+- [x] `nervlynx bringup` (every wired part, the e-stop, the heartbeat, each motor) and `nervlynx identify` (fit the simulator's plant to the real robot) ([docs/BRINGUP.md](docs/BRINGUP.md)).
+- [ ] Run `nervlynx identify` on a real rover and publish the before/after fit.
 - [ ] Bridge live graphs across processes over `ZmqJsonTransport`.
 - [ ] Live executor parity in the C++ runtime.
 

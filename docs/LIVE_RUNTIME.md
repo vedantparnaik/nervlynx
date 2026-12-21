@@ -271,8 +271,9 @@ exercises the deadman.
 ### `skid_steer_sim`
 
 First-order kinematic plant driven by `drive.state` duty: `max_speed_mps`, `track_width_m`,
-`time_constant_s`, `stiction_duty`, `odom_every_n_ticks`. Publishes `odom` with pose,
-speed, yaw rate, and distance.
+`time_constant_s`, `stiction_duty`, `latency_s`, `side_balance`, `odom_every_n_ticks`.
+Publishes `odom` with pose, speed, yaw rate, and distance. `nervlynx identify` measures the
+plant parameters on the real robot and saves them here ([BRINGUP.md](BRINGUP.md)).
 
 Give it a `world` and it becomes a small 2D simulator you can develop obstacle avoidance
 against before the robot exists:

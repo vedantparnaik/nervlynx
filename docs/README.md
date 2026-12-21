@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | Everyone | Persona-based first-run paths. |
 | [LIVE_RUNTIME.md](LIVE_RUNTIME.md) | Robot builders | Continuous graphs, every built-in node, calibration, safety model, dashboard, metrics, run reports. |
+| [BRINGUP.md](BRINGUP.md) | Robot builders | `nervlynx bringup` (check every wired part) and `nervlynx identify` (fit the simulator to the real robot). |
 | [MESH.md](MESH.md) | Robot builders | One robot across several computers: devices, placement, UDP and Zenoh, security. |
 | [AGENTS.md](AGENTS.md) | Robot builders | Skills, plain-language and LLM agents, voice. |
 | [ROS2.md](ROS2.md) | Robot builders | The ROS 2 bridge: slam_toolbox, Nav2, RViz. |

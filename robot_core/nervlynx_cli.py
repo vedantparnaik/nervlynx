@@ -247,6 +247,35 @@ def _write(path: Path, content: str) -> None:
   path.write_text(content, encoding="utf-8")
 
 
+@app.command("bringup")
+def bringup_cmd(
+  config: Path = typer.Argument(DEFAULT_CONFIG, help="Robot config."),
+  motors: bool = typer.Option(False, "--motors", help="Also turn each motor briefly (wheels off the ground)."),
+  listen_s: float = typer.Option(3.0, "--listen-s", help="How long to listen to the sensors."),
+  motor_duty: float = typer.Option(0.35, "--motor-duty", help="Duty for the motor check."),
+  yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask before the motors turn; skip questions encoders cannot answer."),
+  run_dir: Optional[Path] = typer.Option(None, "--run-dir", help="Where to write bringup.md and bringup.json."),
+) -> None:
+  """Check every part robot.yaml says is wired: it sets up, its readings make sense, the
+  e-stop holds the motors and stops the heartbeat, and (with --motors) each motor turns the
+  right way. Writes a pass/fail report. Run it on the robot."""
+  from robot_core.bringup import BringupOptions, bringup_project
+
+  _require_config(config)
+  ask = None
+  if motors and not yes:
+    if not typer.confirm("Each motor will turn for a second. Are the wheels off the ground?", default=False):
+      raise typer.Exit(code=1)
+
+    def ask(question: str) -> bool | None:
+      answer = typer.prompt(f"{question} [y/n/s=not sure]", default="s").strip().lower()
+      return True if answer.startswith("y") else False if answer.startswith("n") else None
+
+  opts = BringupOptions(listen_s=listen_s, motors=motors, motor_duty=motor_duty, run_dir=run_dir)
+  code, _ = bringup_project(config, opts, typer.echo, ask)
+  raise typer.Exit(code=code)
+
+
 @app.command("identify")
 def identify_cmd(
   config: Path = typer.Argument(DEFAULT_CONFIG, help="Robot config."),

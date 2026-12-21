@@ -49,7 +49,16 @@ curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/
 nervlynx scan                    # finds sensors and suggests nodes
 ```
 
-Wire it as the project's `README.md` shows, then from your laptop:
+Wire it as the project's `README.md` shows, then check every part on the robot:
+
+```bash
+nervlynx bringup --motors        # each sensor, the e-stop, the heartbeat, each motor: pass/fail
+nervlynx identify                # measures how it really drives and fits the simulator to it
+```
+
+`identify` measures stiction, top speed, response time, delay, effective track width, and
+drift, and saves them so `nervlynx sim` drives like your robot rather than an ideal one
+([docs/BRINGUP.md](docs/BRINGUP.md)). Then from your laptop:
 
 ```bash
 nervlynx deploy pi@my-rover.local --remote-nervlynx '~/.venv/bin/nervlynx' --service
@@ -97,7 +106,7 @@ saves them for that robot in `calibration.yaml`.
 
 ## Why NervLynx
 
-- **Beginner-first CLI**: `nervlynx new / sim / validate / test / doctor / scan / deploy / run / fleet / models`, with a plain-English fix for every setup problem it finds
+- **Beginner-first CLI**: `nervlynx new / sim / validate / test / doctor / scan / bringup / identify / deploy / run / fleet / models`, with a plain-English fix for every setup problem it finds
 - **Nodes are functions**: `@node` in `nodes/*.py`, no packaging; stale sensor data pauses the node so the drive deadman stops the robot
 - **Simulate before you solder**: a 2D world with obstacles, ultrasonic-style range sensors, collisions, and a live top-down view
 - **Live robot runtime**: run graphs continuously with fixed-rate control loops, a live dashboard with a touch joystick and camera streams, and a trace plus report for every session
