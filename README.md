@@ -39,10 +39,11 @@ if the robot hits anything, which makes a good test.
 
 ## Put it on a Raspberry Pi
 
-On the Pi (Raspberry Pi OS Bookworm; Pi 5, Pi 4, and Zero 2 W), one command installs the
-GPIO, I2C, and camera libraries, a virtualenv that can use them, and NervLynx, then runs
-`nervlynx doctor` (details and options in [deploy/pi/README.md](deploy/pi/README.md); a
-ready-made SD card image is built by the `pi-image` workflow):
+On the Pi (Raspberry Pi OS Bookworm or Trixie, 64-bit; Pi 5, Pi 4, and Zero 2 W), one
+command installs the GPIO, I2C, and camera libraries, a virtualenv that can use them, and
+NervLynx, then runs `nervlynx doctor` (details and options in
+[deploy/pi/README.md](deploy/pi/README.md)). The `pi-image` workflow builds a ready-made
+SD card image on Raspberry Pi OS Lite (Trixie, 64-bit) with NervLynx already installed.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/pi/install.sh | bash
@@ -89,8 +90,9 @@ saves them for that robot in `calibration.yaml`.
   forward one metre", offline or through any OpenAI-compatible LLM that can only call
   bounded skills ([docs/AGENTS.md](docs/AGENTS.md)).
 - **More hardware**: PCA9685 servos, NMEA GPS, LD19/RPLidar LiDAR with a scan view, wheel
-  odometry, wheel encoders with closed-loop speed control, VL53L0X time-of-flight range,
-  BNO055 absolute-orientation IMU, and an ESP32 motor controller, each with a simulated twin.
+  odometry, wheel encoders, VL53L0X time-of-flight range, BNO055 absolute-orientation IMU,
+  and an ESP32 motor controller link, each with a simulated twin. (Closed-loop wheel speed
+  control is still on the [roadmap](ROADMAP.md).)
 - **Several computers, one robot**: place heavy nodes on an Orin or a laptop and the mesh
   carries topics, camera frames, and a robot-wide e-stop between them
   ([docs/MESH.md](docs/MESH.md)).
@@ -99,6 +101,14 @@ saves them for that robot in `calibration.yaml`.
 - **Many robots**: `nervlynx fleet deploy` updates every robot with its own overlay,
   health-checks each one, and rolls back any that come up unhealthy
   ([docs/FLEET.md](docs/FLEET.md)).
+
+## Hardware status
+
+Every driver is tested in CI against stand-ins for its hardware library, and the whole loop
+from `nervlynx new` through `sim`, `test`, and `identify --sim` runs in the simulator. None of it has been through a full pass on real hardware yet: the first Pi 5
+run of every driver, the heartbeat cut-off circuit, the ESP32 firmware, and an `identify`
+fit on a real rover are open items in [ROADMAP.md](ROADMAP.md). If you run NervLynx on a
+real robot, a `bringup.md` attached to an issue is very welcome.
 
 ## Use it with Claude
 
@@ -124,12 +134,12 @@ simulator".
 
 ## Why NervLynx
 
-- **Beginner-first CLI**: `nervlynx new / sim / validate / test / doctor / scan / bringup / identify / deploy / run / fleet / models`, with a plain-English fix for every setup problem it finds
+- **Beginner-first CLI**: `nervlynx new / sim / validate / test / doctor / scan / bringup / identify / deploy / run / logs / pull / fleet / models`, with a plain-English fix for every setup problem it finds
 - **Nodes are functions**: `@node` in `nodes/*.py`, no packaging; stale sensor data pauses the node so the drive deadman stops the robot
 - **Simulate before you solder**: a 2D world with obstacles, ultrasonic-style range sensors, collisions, and a live top-down view
 - **Live robot runtime**: run graphs continuously with fixed-rate control loops, a live dashboard with a touch joystick and camera streams, and a trace plus report for every session
 - **Safety by default**: drive deadman, latched e-stop, liveness watchdog, per-node circuit breakers, a stall guard that stops actuators if the executor hangs, a systemd watchdog that restarts a frozen process, and a `heartbeat` pin so hardware can cut motor power when the software stops
-- **Hardware ready**: gpiozero/lgpio (works on the Pi 5), L298N, TB6612, and BTS7960 motor drivers, HC-SR04, MPU6050, GPS, and LiDAR sensors, PCA9685 servos, wheel odometry, Pi and USB cameras, and an ESP32 link, each with a mock twin for laptops and CI
+- **Hardware ready**: gpiozero/lgpio (works on the Pi 5), L298N, TB6612, and BTS7960 motor drivers, HC-SR04 and VL53L0X range, MPU6050 and BNO055 IMUs, wheel encoders, GPS, and LiDAR sensors, PCA9685 servos, wheel odometry, Pi and USB cameras, and an ESP32 link, each with a mock twin for laptops and CI
 - **Perception and agents**: an object detector on CPU, Hailo, or TensorRT; skills that people, voice, and LLMs can call without ever bypassing the safety layers
 - **Beyond one board**: a device mesh over UDP or Zenoh, a ROS 2 bridge, and fleet deploys with automatic rollback
 - **Structured runtime**: deterministic and async execution modes with priority scheduling
@@ -302,11 +312,16 @@ CI executes Python tests, smoke matrix, contracts checks, graph runs, a strict 3
 
 ## Repository Layout
 
-- `robot_core/`: core runtime, contracts, transport, observability, metrics, CLI
+- `robot_core/`: core runtime, contracts, transport, observability, metrics, CLI, and the project templates (`robot_core/project_templates/`)
+- `nervlynx/`: the `nervlynx` package that projects import (`from nervlynx import node`)
 - `cpp_core/`: C++ runtime reference implementation and smoke executable
 - `shuttle/`: reference application stack
 - `tests/`: Python unit and integration smoke tests
-- `deploy/`: deployment profiles (`systemd`, `docker`, config`)
+- `deploy/`: deployment profiles (`systemd`, `docker`, `config`)
+- `deploy/pi/`: the one-command Pi installer and the pi-gen stage for the SD card image
+- `firmware/esp32_link/`: ESP32 sketch for the Link v1 motor controller protocol (not yet tested on a board)
+- `schemas/`: topic contracts and the Cap'n Proto schema
+- `.claude/skills/nervlynx/`: the Claude Code skill
 - `deploy/scripts/`: edge install and config sync scripts
 - `examples/robot_packs/`: reusable robot profile graph configs (one-shot)
 - `examples/live/`: live graphs: simulated rover, BTS7960 and TB6612 rovers, continuous surveillance
@@ -314,7 +329,7 @@ CI executes Python tests, smoke matrix, contracts checks, graph runs, a strict 3
 - `.github/workflows/`: CI pipeline definitions
 - `.github/ISSUE_TEMPLATE/`: bug/feature templates for contributors
 - `docs/`: architecture and design notes
-- `ROADMAP.md`: v0.2 milestones and good-first-issues
+- `ROADMAP.md`: milestones, what is still untested on hardware, and good first issues
 
 ## Extending For Your Robot
 
