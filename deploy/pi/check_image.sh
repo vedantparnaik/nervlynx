@@ -85,8 +85,9 @@ as_pi 'set -e; cd /tmp; for t in $(python -c "from robot_core.scaffold import TE
 done' 2>&1 | tee "$OUT/templates.txt"
 
 echo "== extras"
-for extra in mesh ai; do
-  if as_pi "pip install --only-binary :all: '/home/pi/nervlynx[$extra]' --dry-run --no-build-isolation" >"$OUT/extra-$extra.txt" 2>&1; then
+for extra in mesh:eclipse-zenoh ai:onnxruntime; do
+  package="${extra#*:}"; extra="${extra%%:*}"
+  if as_pi "pip install --only-binary :all: --dry-run $package" >"$OUT/extra-$extra.txt" 2>&1; then
     echo "$extra: prebuilt packages exist"
   else
     echo "$extra: NOT installable from prebuilt packages: $(grep -m1 ERROR "$OUT/extra-$extra.txt" || tail -1 "$OUT/extra-$extra.txt")"

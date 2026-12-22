@@ -4,8 +4,8 @@ name: pi-32bit
 # Uses the official images and emulation, so it shows that things run, not how fast.
 on:
   workflow_dispatch:
-  push:
-    branches: ["pi-2-support"]
+  pull_request:
+    paths: ["deploy/pi/*.sh", ".github/workflows/pi-32bit.yml"]
 
 permissions:
   contents: read

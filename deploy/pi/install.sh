@@ -85,6 +85,14 @@ case "$MODEL" in
   *) warn "this does not look like a Raspberry Pi (${MODEL:-no device-tree model}); installing anyway, hardware steps may be skipped" ;;
 esac
 
+case ",$WITH," in
+  *,ai,*)
+    if [ "$(dpkg --print-architecture)" = armhf ]; then
+      echo "Object detection (--with ai) needs 64-bit Raspberry Pi OS: ONNX Runtime has no 32-bit packages. Everything else works on 32-bit." >&2
+      exit 1
+    fi ;;
+esac
+
 say "Installing system packages"
 PACKAGES="git rsync python3-venv python3-pip alsa-utils"
 for optional in python3-gpiozero python3-lgpio python3-smbus2 python3-serial python3-picamera2 python3-opencv; do

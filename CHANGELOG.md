@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **32-bit Raspberry Pi OS** ([deploy/pi/README.md](deploy/pi/README.md#32-bit-and-the-raspberry-pi-2)): the installer, test suite, templates, and a running robot are checked inside the official 32-bit images on an emulated Raspberry Pi 2, by the `pi-32bit` workflow. Not yet run on a real Pi 2. The installer explains that object detection needs a 64-bit system.
 - **Core interface** ([docs/NATIVE_CORE.md](docs/NATIVE_CORE.md)): the runtime's hot path sits behind one interface, so an optional compiled core can replace it, chosen with `NERVLYNX_CORE`. Pure Python stays the default and the reference, and every safety decision stays in Python. `/stats` and `report.json` show which core ran.
 - **C++ core** ([core_cpp](core_cpp/README.md), optional): the hot path in C++, with prebuilt wheels on each release, which the Pi installer uses when there is one. At ten times the usual rates it used about a third less CPU than the Python core ([measurements](benchmarks/ros2_comparison/README.md#native-cores)); at normal rates the difference is small.
 - **ROS 2 comparison** ([benchmarks/ros2_comparison](benchmarks/ros2_comparison/README.md)): one small rover workload on NervLynx, `rclpy`, and `rclcpp`, with a script that measures memory, CPU, and latency on the same machine, and results from an ARM and an x86 server, including where ROS 2 is ahead. The `ros2-comparison` workflow repeats the ARM run on a GitHub runner.
