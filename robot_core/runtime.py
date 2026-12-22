@@ -45,9 +45,12 @@ class SystemClock(Clock):
   # OS sleeps overshoot (a few ms on macOS, ~0.1 ms on Linux). Sleep short by the learned
   # overshoot plus this margin, then yield through the remainder, so deadlines land on time
   # without busy-waiting through the whole period. The learned overshoot is steady enough on
-  # Linux to need no margin; yielding through one cost about a fifth of an idle robot's CPU.
+  # Linux to need no margin.
   _MARGIN_NS = 0 if sys.platform.startswith("linux") else 200_000
   _MAX_LEAD_NS = 10_000_000
+  # One late wake-up says little about the next: it counts as at most this much more than
+  # twice what is already learned, so a real change is still learned in a few sleeps.
+  _OUTLIER_NS = 50_000
 
   def __init__(self) -> None:
     self._oversleep_ns = 0.0
@@ -63,12 +66,17 @@ class SystemClock(Clock):
     now = time.monotonic_ns()
     lead = min(int(self._oversleep_ns) + self._MARGIN_NS, self._MAX_LEAD_NS)
     coarse_ns = target_ns - now - lead
-    if coarse_ns > 0:
+    if coarse_ns <= 0:
+      # Too close to sleep, so there is nothing to measure. Without this decay, a lead longer
+      # than the tick period would never shrink and the executor would never sleep again.
+      self._oversleep_ns *= 0.95
+    else:
       if wake is None:
         time.sleep(coarse_ns / 1e9)
       elif wake.wait(coarse_ns / 1e9):
         return
       sample = max(0, time.monotonic_ns() - (now + coarse_ns))
+      sample = min(sample, 2 * self._oversleep_ns + self._OUTLIER_NS)
       # Rise fast and decay slowly so the lead tracks the upper envelope of the overshoot.
       alpha = 0.5 if sample > self._oversleep_ns else 0.05
       self._oversleep_ns += alpha * (sample - self._oversleep_ns)

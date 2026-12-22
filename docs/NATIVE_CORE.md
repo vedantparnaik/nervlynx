@@ -52,4 +52,4 @@ Names: `INTERFACE = 1`, `Counter`, `Gauge`, `Histogram`, `Waker`, `Slot`, `Topic
   reservoir with a fixed seed will do.
 - **Waker**: `set`, `clear`, `is_set`, `wait(timeout_s)`, plus `sleep_until_ns(target_ns)`:
   return at the target or as soon as it is set, without holding the GIL, waking short by a
-  learned overshoot as `SystemClock` does.
+  learned overshoot exactly as `SystemClock` does, with its outlier cap and its decay.

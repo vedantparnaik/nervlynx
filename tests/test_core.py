@@ -142,3 +142,11 @@ def test_a_named_core_never_falls_back():
     assert (result.returncode == 0) is ok
   with pytest.raises(ImportError):
     core.select("missing")
+
+
+def test_one_late_wake_up_does_not_turn_sleeping_into_spinning():
+  clock = SystemClock()
+  clock._oversleep_ns = 5_000_000.0  # as after a few very late wake-ups
+  for _ in range(200):
+    clock.sleep_until_ns(time.monotonic_ns() + 500_000)
+  assert clock._oversleep_ns < 500_000
