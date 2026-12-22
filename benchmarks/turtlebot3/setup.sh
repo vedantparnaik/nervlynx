@@ -42,8 +42,8 @@ in_root() { chroot "$ROOT" su - "$WHO" -c "DEBIAN_FRONTEND=noninteractive bash -
 # The script each terminal types. The study's branch stands in for main until this is merged.
 strip() { sed -e 's/^@in //' -e "s#nervlynx/main/deploy/pi/install.sh | bash#nervlynx/$REF/deploy/pi/install.sh | NERVLYNX_REF=$REF bash#"; }
 # A reboot starts a new login shell, so what follows one is typed into a second script.
-grep -v '^#' "$LINES" | sed '/^@skip sudo reboot/,$d' | grep -vE '^@' | strip > "$ROOT/opt/study/setup1.sh"
-grep -v '^#' "$LINES" | sed '1,/^@skip sudo reboot/d' | grep -vE '^@' | strip > "$ROOT/opt/study/setup2.sh"
+grep -v '^#' "$LINES" | sed '/^@skip sudo reboot/,$d' | grep -vE '^@' | strip > "$ROOT/opt/study/setup1.sh" || true
+grep -v '^#' "$LINES" | sed '1,/^@skip sudo reboot/d' | grep -vE '^@' | strip > "$ROOT/opt/study/setup2.sh" || true
 
 "/tmp/nlx/bin/python" "$HERE/fake_burger.py" --dir "$ROBOT" --out "$OUT/burger-$ROUTE.json" & FAKE=$!
 sleep 1; chmod 666 "$(realpath $ROBOT/opencr)" "$(realpath $ROBOT/lidar)"
@@ -52,7 +52,7 @@ if [ "$ROUTE" = nervlynx_camera ]; then  # what the camera libraries add, before
   chroot "$ROOT" apt-get update -qq >/dev/null 2>&1
   for packages in "git rsync python3-venv python3-pip alsa-utils python3-gpiozero python3-lgpio python3-smbus2 python3-serial" \
                   "git rsync python3-venv python3-pip alsa-utils python3-gpiozero python3-lgpio python3-smbus2 python3-serial python3-picamera2 python3-opencv"; do
-    echo "apt, $packages:"; chroot "$ROOT" sh -c "LC_ALL=C apt-get install --assume-no $packages" | grep -E '^(Need to get|After this|[0-9]+ upgraded)' || true
+    echo "apt, $packages:"; chroot "$ROOT" sh -c "LC_ALL=C apt-get install -o APT::Get::Assume-Yes=false --assume-no $packages" | grep -E '^(Need to get|After this|[0-9]+ upgraded)' || true
   done | tee "$OUT/packages-$ROUTE.txt"
 fi
 
