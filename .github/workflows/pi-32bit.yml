@@ -18,6 +18,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - uses: docker/setup-qemu-action@v3  # some of GitHub's ARM machines can't run 32-bit programs
+        with:
+          platforms: arm
       - name: Build the 32-bit C++ core wheel, as a release does
         env:
           CIBW_ARCHS: armv7l
