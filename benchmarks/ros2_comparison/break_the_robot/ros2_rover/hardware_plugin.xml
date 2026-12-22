@@ -1,0 +1,5 @@
+<library path="break_rover_hardware">
+  <class name="break_rover/BoardHardware" type="break_rover::BoardHardware" base_class_type="hardware_interface::SystemInterface">
+    <description>Writes wheel speeds to the simulated motor board.</description>
+  </class>
+</library>

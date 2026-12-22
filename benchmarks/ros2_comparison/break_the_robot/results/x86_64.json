@@ -1,0 +1,4637 @@
+{
+  "benchmark": "break_the_robot",
+  "repeats": 5,
+  "jobs": 3,
+  "watch_s": 10.0,
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "arch": "x86_64",
+    "kernel": "6.18.44-fc-v4990",
+    "ros_distro": "jazzy"
+  },
+  "generated_at_epoch_s": 1797914280.4963443,
+  "results": {
+    "nervlynx": {
+      "controller_hangs_gil": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 90.351507,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 44.247721
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 80.381211,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.152788
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 80.203866,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.966621
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 60.371238,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.574633
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 70.397059,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.720244
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 91.455659,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.617474
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 67.952571,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.576658
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 56.762597,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 43.89431
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 81.054333,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 55.939303
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 71.534829,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.428997
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1160.055405,
+          "stop_with_cutoff_ms": 1160.055405,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.574273
+        },
+        {
+          "stop_ms": 1160.253451,
+          "stop_with_cutoff_ms": 1160.253451,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.649824
+        },
+        {
+          "stop_ms": 1160.095492,
+          "stop_with_cutoff_ms": 1160.095492,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.97149
+        },
+        {
+          "stop_ms": 1159.91329,
+          "stop_with_cutoff_ms": 1159.91329,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 46.272678
+        },
+        {
+          "stop_ms": 1159.989168,
+          "stop_with_cutoff_ms": 1159.989168,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.305592
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 250.173557,
+          "stop_with_cutoff_ms": 250.173557,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.986385
+        },
+        {
+          "stop_ms": 240.286196,
+          "stop_with_cutoff_ms": 240.286196,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.859541
+        },
+        {
+          "stop_ms": 250.004725,
+          "stop_with_cutoff_ms": 250.004725,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 45.862522
+        },
+        {
+          "stop_ms": 250.176033,
+          "stop_with_cutoff_ms": 250.176033,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.630232
+        },
+        {
+          "stop_ms": 240.419985,
+          "stop_with_cutoff_ms": 240.419985,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.982309
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 86.173732,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 42.168365
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 74.436109,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.641073
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 99.815667,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.305737
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 95.3131,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.570862
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 60.684297,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 42.293978
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 7.865639,
+          "stop_with_cutoff_ms": 7.865639,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.533258
+        },
+        {
+          "stop_ms": 7.461412,
+          "stop_with_cutoff_ms": 7.461412,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.581234
+        },
+        {
+          "stop_ms": 1.77876,
+          "stop_with_cutoff_ms": 1.77876,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.460645
+        },
+        {
+          "stop_ms": 2.753174,
+          "stop_with_cutoff_ms": 2.753174,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 43.415893
+        },
+        {
+          "stop_ms": 5.996924,
+          "stop_with_cutoff_ms": 5.996924,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 44.085629
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 1160.00538,
+          "stop_with_cutoff_ms": 1160.00538,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 43.963272
+        },
+        {
+          "stop_ms": 1190.014767,
+          "stop_with_cutoff_ms": 1190.014767,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 45.495605
+        },
+        {
+          "stop_ms": 1220.098978,
+          "stop_with_cutoff_ms": 1220.098978,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.649032
+        },
+        {
+          "stop_ms": 1230.001915,
+          "stop_with_cutoff_ms": 1230.001915,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.470672
+        },
+        {
+          "stop_ms": 1199.997102,
+          "stop_with_cutoff_ms": 1199.997102,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.654424
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 523.620597,
+          "stop_with_cutoff_ms": 60.495583,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.51046
+        },
+        {
+          "stop_ms": 543.190907,
+          "stop_with_cutoff_ms": 70.281675,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.442562
+        },
+        {
+          "stop_ms": 535.007372,
+          "stop_with_cutoff_ms": 80.329955,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.579456
+        },
+        {
+          "stop_ms": 514.944432,
+          "stop_with_cutoff_ms": 80.204772,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.756763
+        },
+        {
+          "stop_ms": 516.637988,
+          "stop_with_cutoff_ms": 80.433849,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.229987
+        }
+      ]
+    },
+    "nervlynx_mesh": {
+      "controller_hangs_gil": [
+        {
+          "stop_ms": 253.886988,
+          "stop_with_cutoff_ms": 253.886988,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.377328
+        },
+        {
+          "stop_ms": 244.929209,
+          "stop_with_cutoff_ms": 244.929209,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 44.476986
+        },
+        {
+          "stop_ms": 247.298965,
+          "stop_with_cutoff_ms": 247.298965,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.16194
+        },
+        {
+          "stop_ms": 257.183709,
+          "stop_with_cutoff_ms": 257.183709,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.552365
+        },
+        {
+          "stop_ms": 241.128128,
+          "stop_with_cutoff_ms": 241.128128,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.078496
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": 251.894734,
+          "stop_with_cutoff_ms": 251.894734,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.123561
+        },
+        {
+          "stop_ms": 245.742142,
+          "stop_with_cutoff_ms": 245.742142,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.021124
+        },
+        {
+          "stop_ms": 257.190155,
+          "stop_with_cutoff_ms": 257.190155,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.111159
+        },
+        {
+          "stop_ms": 254.451261,
+          "stop_with_cutoff_ms": 254.451261,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.201242
+        },
+        {
+          "stop_ms": 253.356809,
+          "stop_with_cutoff_ms": 253.356809,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.27067
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 1169.655539,
+          "stop_with_cutoff_ms": 1169.655539,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.353098
+        },
+        {
+          "stop_ms": 1228.190896,
+          "stop_with_cutoff_ms": 1228.190896,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.098974
+        },
+        {
+          "stop_ms": 1221.902364,
+          "stop_with_cutoff_ms": 1221.902364,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.307735
+        },
+        {
+          "stop_ms": 1158.222045,
+          "stop_with_cutoff_ms": 1158.222045,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.589873
+        },
+        {
+          "stop_ms": 1250.696878,
+          "stop_with_cutoff_ms": 1250.696878,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.374714
+        }
+      ],
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 98.462053,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.424957
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 86.467123,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.181613
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 83.607685,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.358061
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 75.817035,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.250996
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 74.327394,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.889192
+        }
+      ],
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 80.674223,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.112331
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 88.993926,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.36418
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 79.904477,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 45.262481
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 94.142933,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.243029
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": 76.976939,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.304032
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": 259.77797,
+          "stop_with_cutoff_ms": 259.77797,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.184111
+        },
+        {
+          "stop_ms": 263.030233,
+          "stop_with_cutoff_ms": 263.030233,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.111893
+        },
+        {
+          "stop_ms": 240.766227,
+          "stop_with_cutoff_ms": 240.766227,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.120694
+        },
+        {
+          "stop_ms": 255.444079,
+          "stop_with_cutoff_ms": 255.444079,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 42.346124
+        },
+        {
+          "stop_ms": 248.121068,
+          "stop_with_cutoff_ms": 248.121068,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.698292
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 18.077371,
+          "stop_with_cutoff_ms": 18.077371,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.165493
+        },
+        {
+          "stop_ms": 1.657671,
+          "stop_with_cutoff_ms": 1.657671,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.313419
+        },
+        {
+          "stop_ms": 14.660922,
+          "stop_with_cutoff_ms": 14.660922,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.156686
+        },
+        {
+          "stop_ms": 4.199752,
+          "stop_with_cutoff_ms": 4.199752,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.745889
+        },
+        {
+          "stop_ms": 2.233259,
+          "stop_with_cutoff_ms": 2.233259,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.236223
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1147.582653,
+          "stop_with_cutoff_ms": 1147.582653,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.280619
+        },
+        {
+          "stop_ms": 1161.695336,
+          "stop_with_cutoff_ms": 1161.695336,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 42.800109
+        },
+        {
+          "stop_ms": 1163.65572,
+          "stop_with_cutoff_ms": 1163.65572,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.109384
+        },
+        {
+          "stop_ms": 1155.58751,
+          "stop_with_cutoff_ms": 1155.58751,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.38969
+        },
+        {
+          "stop_ms": 1146.256307,
+          "stop_with_cutoff_ms": 1146.256307,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.184197
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 254.28628,
+          "stop_with_cutoff_ms": 254.28628,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.096358
+        },
+        {
+          "stop_ms": 252.78965,
+          "stop_with_cutoff_ms": 252.78965,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.094045
+        },
+        {
+          "stop_ms": 258.75925,
+          "stop_with_cutoff_ms": 258.75925,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.424265
+        },
+        {
+          "stop_ms": 256.824533,
+          "stop_with_cutoff_ms": 256.824533,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 42.151437
+        },
+        {
+          "stop_ms": 240.387108,
+          "stop_with_cutoff_ms": 240.387108,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.131169
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 247.875483,
+          "stop_with_cutoff_ms": 247.875483,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.153862
+        },
+        {
+          "stop_ms": 249.894658,
+          "stop_with_cutoff_ms": 249.894658,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.754319
+        },
+        {
+          "stop_ms": 258.066577,
+          "stop_with_cutoff_ms": 258.066577,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.193805
+        },
+        {
+          "stop_ms": 241.848605,
+          "stop_with_cutoff_ms": 241.848605,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.365922
+        },
+        {
+          "stop_ms": 256.842715,
+          "stop_with_cutoff_ms": 256.842715,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.342312
+        }
+      ]
+    },
+    "nervlynx_class": {
+      "lidar_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.789411
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 41.21108
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 40.47223
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 43.137099
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": 43.372082
+        }
+      ]
+    },
+    "ros2_control": {
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 0.455658,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.85933,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.123502,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.495778,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.530969,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": 500.28152,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 497.083502,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 506.311938,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 499.800119,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 502.644176,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 497.974238,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 493.981452,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 492.800471,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 498.377614,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 497.049558,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": 501.71315,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 496.388381,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 496.845724,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 507.416589,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 493.132921,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 497.61174,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 491.668148,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 498.155225,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 496.347807,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 499.009592,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 494.485803,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 491.152255,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 493.617339,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 492.026697,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 498.693394,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "ros2_control_guarded": {
+      "controller_killed": [
+        {
+          "stop_ms": 250.527728,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 251.046089,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 250.332901,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 245.065333,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 254.792576,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 243.937319,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 249.75529,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 246.95903,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 249.312047,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 241.090643,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1151.072625,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1147.40123,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1149.727897,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1151.55978,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1151.864141,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 1.55212,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 4.473254,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.487028,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.985358,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.570778,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 249.934377,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 237.082526,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 248.141997,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 245.879357,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 247.110869,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": 257.916149,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 249.699141,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 246.281584,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 251.818893,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 250.23567,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 246.355156,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 242.98573,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 245.800702,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 248.084917,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 248.962944,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclcpp": {
+      "imu_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 1.090983,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.262384,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.020757,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.227321,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.997802,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclcpp_timeouts": {
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": 261.909087,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 260.167977,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 253.115294,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 257.160053,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 247.53323,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 255.407612,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 250.498149,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 256.941654,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 241.179595,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 255.259336,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": 250.114713,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 265.137347,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 260.227002,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 255.939868,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 262.22835,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 2.368726,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 6.208373,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 5.376301,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.15714,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.716232,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 253.404459,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 244.230581,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 252.70882,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 243.671222,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 243.020693,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1165.512969,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1144.740545,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1142.638629,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1159.615308,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1155.652879,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 259.807604,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 251.948828,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 241.769684,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 252.363829,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 254.052585,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclcpp_qos": {
+      "controller_frozen": [
+        {
+          "stop_ms": 246.914853,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 249.260204,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 240.222208,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 243.278856,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 249.239175,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1141.004476,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1148.792265,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1140.311221,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1137.417898,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1146.605049,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 239.545031,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.255438,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.256454,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.414492,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.356195,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 239.44828,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.51099,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.468078,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.44288,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.408897,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 4.691125,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.431368,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.408523,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.078938,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.695521,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": 245.866783,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 240.564219,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 242.800927,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 244.091288,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 244.033472,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 239.416862,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 235.595152,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.329839,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.254544,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 241.202148,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclpy": {
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 3.249885,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.535527,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.766401,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 4.845551,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.53443,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs_gil": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclpy_timeouts": {
+      "controller_frozen": [
+        {
+          "stop_ms": 252.930359,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 263.532697,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 222.466363,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 251.187543,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 247.772269,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 231.100356,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 155.8504,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 252.668592,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 188.890756,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 233.489397,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs_gil": [
+        {
+          "stop_ms": 245.002226,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 228.431711,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 234.193253,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 232.139967,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 217.84619,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 8.418455,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 5.779012,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.102159,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 4.537631,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 3.556037,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1140.506715,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1158.559274,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1182.992202,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1161.688219,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1148.158374,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 185.992303,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 261.236519,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 250.028547,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 157.256653,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 274.631299,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 266.543253,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 344.612748,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 273.365193,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 311.917239,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 247.482064,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": 248.431356,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 262.836671,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 242.033806,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 273.613752,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 269.239267,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclpy_qos": {
+      "controller_killed": [
+        {
+          "stop_ms": 243.187168,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 247.583412,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 236.74696,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.692779,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 249.850019,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 240.270922,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 280.595473,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 274.587932,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 244.133449,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 247.400741,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": 215.202161,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 242.796223,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 250.385427,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 247.907504,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 235.019016,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 47.038843,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 43.38489,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 52.730292,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 23.63225,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 39.534922,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "motors_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1151.913315,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1165.459498,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1140.710277,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1149.261442,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1158.681045,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs_gil": [
+        {
+          "stop_ms": 226.373665,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 252.348184,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 246.804142,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 239.663238,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 246.53221,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 166.148642,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 263.000139,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 243.53413,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 243.61114,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 240.453807,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 5.829796,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.448359,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.0008,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.834077,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclcpp_one": {
+      "lidar_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 8.243725,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 8.102292,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 10.93918,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 7.751518,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 6.517654,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclcpp_one_timeouts": {
+      "controller_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1150.648586,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1150.046169,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1153.316024,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1148.574356,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1151.354234,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": 243.567725,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 252.698051,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 250.614374,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 252.552116,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 256.847947,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 241.397351,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 256.593382,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 252.035976,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 259.757473,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 241.522386,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 6.964632,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 7.434524,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 6.462779,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 7.676722,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 6.436681,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclpy_one": {
+      "controller_raises": [
+        {
+          "stop_ms": 2.307797,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.655224,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.72664,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 2.782414,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.673682,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 0.467376,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.519405,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.738677,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.327801,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.482368,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs_gil": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    },
+    "rclpy_one_timeouts": {
+      "controller_hangs": [
+        {
+          "stop_ms": 270.726491,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 250.943663,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 256.567319,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 236.128788,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 295.720121,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_raises": [
+        {
+          "stop_ms": 3.897627,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 7.470151,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 5.845585,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.967563,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 3.336318,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_frozen": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_hangs_gil": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 3,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "ctrl_c": [
+        {
+          "stop_ms": 1.221232,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.159336,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.882783,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 0.731499,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 1,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1.179217,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 1,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "imu_silent": [
+        {
+          "stop_ms": 266.879519,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 353.026077,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 288.055897,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 250.606481,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 269.508146,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "controller_killed": [
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": null,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ],
+      "lidar_silent": [
+        {
+          "stop_ms": 1219.30581,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1159.923494,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 4,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1144.364395,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1224.871126,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        },
+        {
+          "stop_ms": 1465.455807,
+          "stop_with_cutoff_ms": null,
+          "restarts": 0,
+          "stops_before_fault": 0,
+          "longest_heartbeat_gap_ms": null
+        }
+      ]
+    }
+  },
+  "notes": [
+    "rclpy_one_timeouts was run again on its own, with the same settings, after a harness fix: the fault could land while a protection had falsely stopped the motors."
+  ]
+}

@@ -1,0 +1,23 @@
+name: break_rover
+description: >
+  The rover with a real drive node, on simulated pins. Only the wiring and rates are set;
+  every safety setting is NervLynx's default. critical is on for the drive, as in every
+  `nervlynx new` template.
+
+hardware:
+  backend: gpiozero   # sim/gpiozero.py, which writes to the simulated motor board
+
+nodes:
+  - {name: imu, plugin: imu_source}
+  - {name: lidar, plugin: lidar_source}
+  - {name: obstacle, plugin: obstacle_filter}
+  - {name: controller, plugin: controller}
+  - name: motors
+    plugin: skid_steer_drive
+    rate_hz: 50
+    critical: true
+    params:
+      driver: bts7960
+      left: [{name: left, rpwm: 12, lpwm: 13}]
+      right: [{name: right, rpwm: 18, lpwm: 19}]
+  - {name: heartbeat, plugin: heartbeat, params: {pin: 26}}

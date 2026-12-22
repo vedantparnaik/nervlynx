@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>break_rover</name>
+  <version>0.0.0</version>
+  <description>The "break the robot" rover on ROS 2 in C++.</description>
+  <maintainer email="noreply@example.com">NervLynx contributors</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>hardware_interface</depend>
+  <depend>pluginlib</depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>diff_drive_controller</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

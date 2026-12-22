@@ -539,7 +539,12 @@ Hailo and TensorRT backends have not been run on that hardware yet.
 
 ## Safety model
 
-Layered so that no single failure leaves motors running:
+Layered, so that most single failures stop the motors. The exception is the process itself:
+when it is killed or frozen, or a node is stuck in C code that never releases Python's
+lock, no software layer inside it can act, and only the last row of this table (or a
+motor board with its own command timeout) stops the motors. Running the drive as its own
+[mesh device](MESH.md) also covers the other nodes' processes. Measured in
+[Break the robot](../benchmarks/ros2_comparison/break_the_robot/README.md).
 
 | Layer | Trigger | Effect |
 | --- | --- | --- |
