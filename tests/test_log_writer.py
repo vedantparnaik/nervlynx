@@ -143,3 +143,17 @@ def test_trace_and_fault_log_from_a_simulated_run(tmp_path: Path) -> None:
   assert all(json.loads(line)["topic"] != "skip" for line in lines)
   kinds = [json.loads(line)["kind"] for line in (tmp_path / "faults.jsonl").read_text().splitlines()]
   assert "estop" in kinds and faults.count == len(kinds) and faults.dropped == 0
+
+
+def test_lines_are_written_in_batches_and_reach_the_file_within_the_flush_period(tmp_path) -> None:
+  writer = LineWriter(tmp_path / "log.jsonl", name="test", max_buffer_bytes=1 << 20, flush_every_s=0.2)
+  writes = []
+  write = writer._file.write
+  writer._file.write = lambda text: (writes.append(text), write(text))[1]  # type: ignore[method-assign]
+  for i in range(50):
+    writer.put(f"{i}\n")
+    time.sleep(0.002)
+  time.sleep(0.5)
+  assert (tmp_path / "log.jsonl").read_text().count("\n") == 50  # without flush() or close()
+  assert len(writes) <= 5
+  writer.close()

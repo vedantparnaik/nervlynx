@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from robot_core.live import FaultEvent, LiveRuntime
-from robot_core.recorder import encode_message
+from robot_core.recorder import encode_line
 from robot_core.runtime import RuntimeMessage
 
 
@@ -30,6 +30,9 @@ class LineWriter:
   counted, or with `block_when_full` the caller waits for room: simulated time has no
   deadline to miss, and its traces must be complete to replay. After a write error (a full
   disk, say) the file is abandoned and everything later is dropped; the caller keeps going.
+
+  Lines are written together every `flush_every_s`, or sooner once many are waiting. Waking
+  the thread for each one would make it compete with the control loop for the GIL.
   """
 
   def __init__(self, path: str | Path, *, name: str, max_buffer_bytes: int, flush_every_s: float, block_when_full: bool = False) -> None:
@@ -37,6 +40,7 @@ class LineWriter:
     self.path.parent.mkdir(parents=True, exist_ok=True)
     self._file = self.path.open("w", encoding="utf-8")
     self._max_bytes = max(1, int(max_buffer_bytes))
+    self._batch_bytes = min(256 << 10, self._max_bytes // 2)
     self._flush_every_s = max(0.0, float(flush_every_s))
     self._block = block_when_full
     self._cond = threading.Condition()
@@ -57,6 +61,8 @@ class LineWriter:
     size = len(line)
     with self._cond:
       while self._block and self._full(size) and not self._closing and self.error is None and self._thread.is_alive():
+        self._flush_wanted = True
+        self._cond.notify_all()
         self._cond.wait(0.5)
       if self._closing or self.error is not None or self._full(size):
         self.dropped += 1
@@ -64,7 +70,7 @@ class LineWriter:
       self._lines.append(line)
       self._buffered += size
       self._accepted += 1
-      if len(self._lines) == 1:
+      if len(self._lines) == 1 or self._buffered > self._batch_bytes:
         self._cond.notify_all()
       return True
 
@@ -99,8 +105,11 @@ class LineWriter:
     last_flush = time.monotonic()
     while True:
       with self._cond:
-        if not (self._lines or self._closing or self._flush_wanted):
-          self._cond.wait(self._flush_every_s if unflushed else None)
+        while not (self._closing or self._flush_wanted or self._buffered > self._batch_bytes):
+          due_s = last_flush + self._flush_every_s - time.monotonic() if self._lines or unflushed else None
+          if due_s is not None and due_s <= 0:
+            break
+          self._cond.wait(due_s)
         batch, self._lines, self._buffered = self._lines, deque(), 0
         closing, flush_now, self._flush_wanted = self._closing, self._flush_wanted, False
         self._cond.notify_all()
@@ -182,7 +191,7 @@ class TraceRecorder:
     if self._max is not None and self._queued >= self._max:
       self.skipped += 1
       return
-    if self._writer.put(json.dumps(encode_message(msg), separators=(",", ":"), default=str) + "\n"):
+    if self._writer.put(encode_line(msg)):
       self._queued += 1
 
   def flush(self, timeout_s: float = 5.0) -> bool:

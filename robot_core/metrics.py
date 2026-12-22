@@ -1,38 +1,17 @@
 from __future__ import annotations
 
-import bisect
 import math
-import random
 import threading
-from collections import deque
 from threading import Thread
 from typing import TYPE_CHECKING, Any, Iterable, Mapping, Union
+
+from robot_core.core import LATENCY_BUCKETS_S, Counter, Gauge, Histogram
 
 if TYPE_CHECKING:
   from http.server import HTTPServer
 
 LabelKey = tuple[tuple[str, str], ...]
 Labels = Union[Mapping[str, object], LabelKey, None]
-
-# Seconds. Spans sub-100us handler calls up to multi-second stalls.
-LATENCY_BUCKETS_S: tuple[float, ...] = (
-  0.00005,
-  0.0001,
-  0.00025,
-  0.0005,
-  0.001,
-  0.0025,
-  0.005,
-  0.01,
-  0.025,
-  0.05,
-  0.1,
-  0.25,
-  0.5,
-  1.0,
-  2.5,
-  5.0,
-)
 
 
 def label_key(labels: Labels) -> LabelKey:
@@ -58,123 +37,6 @@ def _series_name(name: str, key: LabelKey, extra: LabelKey = ()) -> str:
 
 def _format_bound(bound: float) -> str:
   return "+Inf" if math.isinf(bound) else repr(float(bound))
-
-
-def _quantile(sorted_values: list[float], q: float) -> float | None:
-  if not sorted_values:
-    return None
-  idx = min(len(sorted_values) - 1, max(0, math.ceil(q * len(sorted_values)) - 1))
-  return sorted_values[idx]
-
-
-class Counter:
-  __slots__ = ("_lock", "value")
-
-  def __init__(self) -> None:
-    self._lock = threading.Lock()
-    self.value = 0.0
-
-  def inc(self, amount: float = 1.0) -> None:
-    with self._lock:
-      self.value += amount
-
-
-class Gauge:
-  __slots__ = ("value",)
-
-  def __init__(self) -> None:
-    self.value: float = 0.0
-
-  def set(self, value: float) -> None:
-    self.value = value
-
-
-class Histogram:
-  """Prometheus-style cumulative buckets plus sample windows for quantiles.
-
-  Quantiles (p50/p90/p95/p99) come from a uniform reservoir over the histogram's whole
-  lifetime; the `recent_*` fields come from the last `recent_window` observations.
-  """
-
-  def __init__(
-    self,
-    buckets: Iterable[float] = LATENCY_BUCKETS_S,
-    *,
-    reservoir_size: int = 4096,
-    recent_window: int = 256,
-  ) -> None:
-    self.buckets = tuple(sorted(float(b) for b in buckets))
-    self._lock = threading.Lock()
-    self._bucket_counts = [0] * (len(self.buckets) + 1)
-    self._reservoir: list[float] = []
-    self._reservoir_size = reservoir_size
-    self._recent: deque[float] = deque(maxlen=recent_window)
-    self._rng = random.Random(0x5EED)
-    self.count = 0
-    self.sum = 0.0
-    self.min = math.inf
-    self.max = -math.inf
-
-  def observe(self, value: float) -> None:
-    with self._lock:
-      self._bucket_counts[bisect.bisect_left(self.buckets, value)] += 1
-      self.count += 1
-      self.sum += value
-      if value < self.min:
-        self.min = value
-      if value > self.max:
-        self.max = value
-      self._recent.append(value)
-      if len(self._reservoir) < self._reservoir_size:
-        self._reservoir.append(value)
-      else:
-        slot = self._rng.randrange(self.count)
-        if slot < self._reservoir_size:
-          self._reservoir[slot] = value
-
-  def prometheus_snapshot(self) -> tuple[list[tuple[float, int]], float, int]:
-    with self._lock:
-      counts = list(self._bucket_counts)
-      total, count = self.sum, self.count
-    cumulative: list[tuple[float, int]] = []
-    running = 0
-    for bound, n in zip(self.buckets + (math.inf,), counts):
-      running += n
-      cumulative.append((bound, running))
-    return cumulative, total, count
-
-  def summary(self) -> dict[str, Any]:
-    with self._lock:
-      sample = sorted(self._reservoir)
-      recent = sorted(self._recent)
-      count, total, lo, hi = self.count, self.sum, self.min, self.max
-    if count == 0:
-      return {
-        "count": 0,
-        "mean": None,
-        "min": None,
-        "max": None,
-        "p50": None,
-        "p90": None,
-        "p95": None,
-        "p99": None,
-        "recent_p50": None,
-        "recent_p95": None,
-        "recent_max": None,
-      }
-    return {
-      "count": count,
-      "mean": total / count,
-      "min": lo,
-      "max": hi,
-      "p50": _quantile(sample, 0.50),
-      "p90": _quantile(sample, 0.90),
-      "p95": _quantile(sample, 0.95),
-      "p99": _quantile(sample, 0.99),
-      "recent_p50": _quantile(recent, 0.50),
-      "recent_p95": _quantile(recent, 0.95),
-      "recent_max": recent[-1] if recent else None,
-    }
 
 
 class MetricsRegistry:
