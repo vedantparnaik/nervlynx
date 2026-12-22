@@ -60,11 +60,13 @@ class Histogram:
 
   def __init__(
     self,
-    buckets: Iterable[float],
+    buckets: Iterable[float] | None = None,
     *,
     reservoir_size: int = 4096,
     recent_window: int = 256,
   ) -> None:
+    if buckets is None:
+      from robot_core.core import LATENCY_BUCKETS_S as buckets  # here, because core imports this module
     self.buckets = tuple(sorted(float(b) for b in buckets))
     self._lock = threading.Lock()
     self._bucket_counts = [0] * (len(self.buckets) + 1)

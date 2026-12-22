@@ -48,7 +48,7 @@ Names: `INTERFACE = 1`, `Counter`, `Gauge`, `Histogram`, `Waker`, `Slot`, `Topic
   `Waker`. Everything else runs on the executor thread.
 - **Calling nodes**: look `tick` and `on_message` up on the node at each call, because tests
   and tools replace them.
-- **Histogram**: identical to Python up to `reservoir_size` samples; after that, any uniform
+- **Histogram**: without `buckets`, use `robot_core.core.LATENCY_BUCKETS_S`. Identical to Python up to `reservoir_size` samples; after that, any uniform
   reservoir with a fixed seed will do.
 - **Waker**: `set`, `clear`, `is_set`, `wait(timeout_s)`, plus `sleep_until_ns(target_ns)`:
   return at the target or as soon as it is set, without holding the GIL, waking short by a
