@@ -4,13 +4,14 @@
 #   curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/pi/install.sh | bash
 #   curl -fsSL .../install.sh | bash -s -- --with ai,voice --hostname my-rover
 #
-# Installs the GPIO, I2C, serial, and camera libraries from apt, a virtualenv that can see
+# Installs the GPIO, I2C, and serial libraries from apt, a virtualenv that can see
 # them (~/.venv), and NervLynx; turns on I2C and SPI; adds you to the hardware groups;
 # lets your services run at boot; and finishes with `nervlynx doctor`. Safe to run again
 # to upgrade.
 #
 # Options:
-#   --with ai,voice,mesh   extras: object detection, on-robot voice, Zenoh mesh
+#   --with camera,ai,voice,mesh   extras: camera libraries (about 330 MB to download), object
+#                          detection (includes camera), on-robot voice, Zenoh mesh
 #   --hostname NAME        rename the Pi (reach it as NAME.local)
 #   --ref REF              NervLynx branch, tag, or commit (default: main)
 #   --source PATH_OR_URL   install NervLynx from here instead (a checkout, or a pip URL)
@@ -95,7 +96,9 @@ esac
 
 say "Installing system packages"
 PACKAGES="git rsync python3-venv python3-pip alsa-utils"
-for optional in python3-gpiozero python3-lgpio python3-smbus2 python3-serial python3-picamera2 python3-opencv; do
+OPTIONAL="python3-gpiozero python3-lgpio python3-smbus2 python3-serial"
+case ",$WITH," in *,camera,*|*,ai,*) OPTIONAL="$OPTIONAL python3-picamera2 python3-opencv" ;; esac
+for optional in $OPTIONAL; do
   if apt-cache show "$optional" >/dev/null 2>&1; then PACKAGES="$PACKAGES $optional"; fi
 done
 case ",$WITH," in *,voice,*) PACKAGES="$PACKAGES espeak-ng" ;; esac
@@ -120,8 +123,8 @@ if [ ! -x "$VENV/bin/python" ]; then
 fi
 as_user "$VENV/bin/python" -m pip install --quiet --upgrade pip
 
-EXTRAS="$WITH"
-case ",$WITH," in *,voice,*) EXTRAS="$(echo "$WITH" | sed -e 's/voice//' -e 's/,,*/,/g' -e 's/^,//' -e 's/,$//')" ;; esac
+# camera and voice come from apt and vosk; the others are extras of the nervlynx package.
+EXTRAS="$(echo "$WITH" | tr ',' '\n' | sed -e '/^camera$/d' -e '/^voice$/d' -e '/^$/d' | paste -sd, -)"
 SUFFIX=""
 if [ -n "$EXTRAS" ]; then SUFFIX="[$EXTRAS]"; fi
 if [ -z "$SOURCE" ]; then

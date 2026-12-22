@@ -9,7 +9,7 @@ On a Pi 2 or newer, or a Zero 2 W, with Raspberry Pi OS Bookworm or Trixie (Lite
 curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/pi/install.sh | bash
 ```
 
-It installs the GPIO, I2C, serial, and camera libraries from apt; creates `~/.venv` with
+It installs the GPIO, I2C, and serial libraries from apt; creates `~/.venv` with
 `--system-site-packages` so it can use them (Bookworm doesn't allow system-wide `pip`);
 installs NervLynx into it, with the prebuilt [C++ core](../../core_cpp/README.md)
 from the latest release when there is one, and puts it on your `PATH`; turns on I2C and SPI; adds you to
@@ -19,7 +19,7 @@ afterwards. Running it again upgrades NervLynx in place.
 
 | Option | Does |
 | --- | --- |
-| `--with ai,voice,mesh` | Also install object detection (ONNX Runtime), on-robot voice (Vosk, espeak-ng), or the Zenoh mesh |
+| `--with camera,ai,voice,mesh` | Also install the camera libraries (picamera2 and OpenCV, about 330 MB to download and 1.3 GB on disk), object detection (ONNX Runtime, and the camera libraries), on-robot voice (Vosk, espeak-ng), or the Zenoh mesh |
 | `--hostname my-rover` | Rename the Pi so it is `my-rover.local` on the network |
 | `--ref v0.3.0` | Install a particular branch, tag, or commit |
 | `--source PATH` | Install from a checkout instead of GitHub |

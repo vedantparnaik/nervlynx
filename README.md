@@ -41,8 +41,8 @@ if the robot hits anything, which makes a good test.
 
 On the Pi (a Pi 2 or newer or a Zero 2 W, on Raspberry Pi OS Bookworm or Trixie; 32-bit is
 [tested in emulation](deploy/pi/README.md#32-bit-and-the-raspberry-pi-2)), one
-command installs the GPIO, I2C, and camera libraries, a virtualenv that can use them, and
-NervLynx, then runs `nervlynx doctor` (details and options in
+command installs the GPIO, I2C, and serial libraries, a virtualenv that can use them, and
+NervLynx (add `--with camera` for a camera), then runs `nervlynx doctor` (details and options in
 [deploy/pi/README.md](deploy/pi/README.md)). The `pi-image` workflow builds a ready-made
 SD card image on Raspberry Pi OS Lite (Trixie, 64-bit) with NervLynx already installed.
 
