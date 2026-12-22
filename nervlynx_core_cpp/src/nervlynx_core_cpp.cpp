@@ -106,7 +106,20 @@ void set_obj(PyObject** slot, PyObject* value) {  // takes a new reference to va
 }
 
 i64 steady_ns() {
+#if defined(__APPLE__)
+  return static_cast<i64>(clock_gettime_nsec_np(CLOCK_UPTIME_RAW));  // steady_clock is a different one here
+#else
   return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+#endif
+}
+
+void yield_cpu() {
+#if defined(__APPLE__)
+  const timespec none = {0, 0};  // sched_yield lowers the thread's priority on macOS
+  nanosleep(&none, nullptr);
+#else
+  std::this_thread::yield();
+#endif
 }
 
 // The same clock as time.monotonic_ns(). Returns -1 with an exception set on failure.
@@ -596,8 +609,9 @@ PyObject* waker_wait(PyObject* self, PyObject* args, PyObject* kwargs) {
 }
 
 // Sleep `remaining` ns on the steady clock, without the GIL: short by the learned overshoot,
-// then yield through the rest. Returns true as soon as the waker is set.
-bool sleep_steady(WakerData* d, i64 remaining) {
+// then yield through the rest. Returns true as soon as the waker is set. `again` marks a
+// second go at the same target, which must not decay what was learned twice.
+bool sleep_steady(WakerData* d, i64 remaining, bool again) {
   const i64 now = steady_ns();
   const i64 deadline = now + remaining;
   std::unique_lock<std::mutex> lock(d->m);
@@ -606,10 +620,9 @@ bool sleep_steady(WakerData* d, i64 remaining) {
   if (coarse <= 0) {
     // Too close to sleep, so nothing to measure. Without this decay, a lead longer than the
     // tick period would never shrink and the executor would never sleep again.
-    d->oversleep_ns *= 0.95;
+    if (!again) d->oversleep_ns *= 0.95;
   } else {
-    const auto until = std::chrono::steady_clock::time_point(std::chrono::nanoseconds(now + coarse));
-    if (d->cv.wait_until(lock, until, [d] { return d->flag; })) return true;
+    if (d->cv.wait_for(lock, std::chrono::nanoseconds(coarse), [d] { return d->flag; })) return true;
     double sample = static_cast<double>(std::max<i64>(0, steady_ns() - (now + coarse)));
     sample = std::min(sample, 2 * d->oversleep_ns + kOutlierNs);  // one late wake-up says little
     const double alpha = sample > d->oversleep_ns ? 0.5 : 0.05;  // rise fast, decay slowly
@@ -618,7 +631,7 @@ bool sleep_steady(WakerData* d, i64 remaining) {
   while (steady_ns() < deadline) {
     if (d->flag) return true;
     lock.unlock();
-    std::this_thread::yield();
+    yield_cpu();
     lock.lock();
   }
   return d->flag;
@@ -631,13 +644,13 @@ PyObject* waker_sleep_until_ns(PyObject* self, PyObject* arg) {
   const i64 target = PyLong_AsLongLong(arg);
   if (target == -1 && PyErr_Occurred()) return nullptr;
   WakerData* d = reinterpret_cast<Waker*>(self)->d;
-  while (true) {
+  for (bool again = false;; again = true) {
     const i64 now = monotonic_ns();
     if (now == -1 && PyErr_Occurred()) return nullptr;
     if (now >= target) break;
     bool woken;
     Py_BEGIN_ALLOW_THREADS
-    woken = sleep_steady(d, target - now);
+    woken = sleep_steady(d, target - now, again);
     Py_END_ALLOW_THREADS
     if (woken) break;
   }
