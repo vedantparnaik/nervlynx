@@ -1,0 +1,12 @@
+# From Raspberry Pi OS Lite, 64-bit. ROS 2's Raspberry Pi guide, with Docker's own install script.
+curl -fsSL https://get.docker.com | sh
+@docker sudo docker run -it --name burger --network host --device /dev/ttyACM0 --device /dev/ttyUSB0 ros:jazzy-ros-core
+@in apt update
+@in apt install ros-jazzy-turtlebot3-bringup ros-jazzy-turtlebot3-example
+@in sed -i 's/enable_stamped_cmd_vel: true/enable_stamped_cmd_vel: false/' /opt/ros/jazzy/share/turtlebot3_bringup/param/burger.yaml
+@in export TURTLEBOT3_MODEL=burger LDS_MODEL=LDS-02
+@robot ros2 launch turtlebot3_bringup robot.launch.py
+# In a second terminal
+@docker sudo docker exec -it burger bash
+@in source /opt/ros/jazzy/setup.bash
+@robot ros2 run turtlebot3_example turtlebot3_obstacle_detection

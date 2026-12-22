@@ -10,6 +10,7 @@ on:
       caps: {default: "1024 512"}
   push:
     branches: ["turtlebot3-study"]  # a short trial run
+    paths: ["benchmarks/turtlebot3/study.py", "benchmarks/turtlebot3/fake_burger.py", ".github/workflows/turtlebot3-study.yml"]
 
 permissions:
   contents: read

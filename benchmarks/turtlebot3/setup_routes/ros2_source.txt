@@ -1,0 +1,38 @@
+# From Ubuntu Server 24.04 for Raspberry Pi. ROBOTIS's Jazzy setup page, from "Install packages on
+# Raspberry PI" on. Its network, update, and sleep settings, camera, and swap file are left out.
+export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb
+sudo apt update
+sudo apt install ros-jazzy-ros-base
+sudo apt install python3-argcomplete python3-colcon-common-extensions libboost-system-dev build-essential
+sudo apt install ros-jazzy-hls-lfcd-lds-driver
+sudo apt install ros-jazzy-turtlebot3-msgs
+sudo apt install ros-jazzy-dynamixel-sdk
+sudo apt install ros-jazzy-xacro
+sudo apt install libudev-dev
+mkdir -p ~/turtlebot3_ws/src && cd ~/turtlebot3_ws/src
+git clone -b jazzy https://github.com/ROBOTIS-GIT/turtlebot3.git
+git clone -b jazzy https://github.com/ROBOTIS-GIT/ld08_driver.git
+git clone -b jazzy https://github.com/ROBOTIS-GIT/coin_d4_driver
+cd ~/turtlebot3_ws/src/turtlebot3
+rm -r turtlebot3_cartographer turtlebot3_navigation2
+cd ~/turtlebot3_ws/
+echo 'source /opt/ros/jazzy/setup.bash' >> ~/.bashrc
+source ~/.bashrc
+sed -i 's/enable_stamped_cmd_vel: true/enable_stamped_cmd_vel: false/' src/turtlebot3/turtlebot3_bringup/param/burger.yaml
+colcon build --symlink-install --parallel-workers 1
+echo 'source ~/turtlebot3_ws/install/setup.bash' >> ~/.bashrc
+source ~/.bashrc
+sudo cp `ros2 pkg prefix turtlebot3_bringup`/share/turtlebot3_bringup/script/99-turtlebot3-cdc.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+echo 'export ROS_DOMAIN_ID=30 #TURTLEBOT3' >> ~/.bashrc
+source ~/.bashrc
+echo 'export LDS_MODEL=LDS-02' >> ~/.bashrc
+source ~/.bashrc
+export TURTLEBOT3_MODEL=burger
+@robot ros2 launch turtlebot3_bringup robot.launch.py
+# In a second terminal
+export TURTLEBOT3_MODEL=burger
+@robot ros2 run turtlebot3_example turtlebot3_obstacle_detection

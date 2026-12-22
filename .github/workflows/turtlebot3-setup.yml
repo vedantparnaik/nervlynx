@@ -1,0 +1,46 @@
+# Runs benchmarks/turtlebot3/setup.sh: each way of getting a TurtleBot3 Burger moving, from a
+# clean Raspberry Pi system image, on a GitHub-hosted ARM runner. Not a Raspberry Pi.
+name: turtlebot3-setup
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["turtlebot3-study"]
+    paths: ["benchmarks/turtlebot3/setup*", "benchmarks/turtlebot3/setup_routes/*", ".github/workflows/turtlebot3-setup.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [nervlynx, ros2_docker, ros2_apt, ros2_source]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prepare
+        run: |
+          python3 -m venv /tmp/nlx && /tmp/nlx/bin/pip install -q .
+          mkdir -p /tmp/tuned out && gcc -shared -fPIC -o /tmp/tuned/udev_lds02.so benchmarks/turtlebot3/ros2_tuned/udev_lds02.c
+          case "${{ matrix.route }}" in
+            nervlynx|ros2_docker) url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://downloads.raspberrypi.com/raspios_lite_arm64_latest)" ;;
+            *) dir=https://cdimage.ubuntu.com/releases/noble/release; url="$dir/$(curl -fsSL $dir/ | grep -o 'ubuntu-24.04[.0-9]*-preinstalled-server-arm64+raspi.img.xz' | sort -V | tail -1)" ;;
+          esac
+          curl -fsSL "$url" -o "$RUNNER_TEMP/pi.img.xz"
+          echo "$(basename "$url"): $(($(stat -c %s "$RUNNER_TEMP/pi.img.xz") / 1000000)) MB download" | tee out/image-${{ matrix.route }}.txt
+          xz -d "$RUNNER_TEMP/pi.img.xz"
+      - name: Follow the route
+        run: sudo benchmarks/turtlebot3/setup.sh ${{ matrix.route }} "$RUNNER_TEMP/pi.img" out "${{ github.head_ref || github.ref_name }}"
+      - name: Logs
+        if: always()
+        run: |
+          sudo chown -R "$USER" out
+          for f in out/log-* out/robot*; do echo "=== $f"; tail -25 "$f" | cut -c1-300; done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: turtlebot3-setup-${{ matrix.route }}
+          path: out/
