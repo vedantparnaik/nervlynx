@@ -9,11 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The Pi installer no longer installs the camera libraries unless you ask**, with `--with camera` or `--with ai`. They were about 330 MB of its 350 MB apt download on 64-bit Raspberry Pi OS Lite, and 1.3 GB of disk. `nervlynx doctor` says what to install when a camera is plugged in without them, and the ready-made SD card image still includes them.
 - A live robot uses less CPU: the executor no longer spins for an extra 0.2 ms before each tick on Linux, trace messages are encoded several times faster, and the trace is written in batches (still flushed every second) instead of waking a thread for each message.
 
 ### Added
 
 - **TurtleBot3** (`plugin: opencr`, `robot_core/opencr.py`, `nervlynx new --template turtlebot3`): drives a TurtleBot3 Burger through the OpenCR board with ROBOTIS's own firmware, and publishes its encoders, IMU, and battery. Tested against a simulated board over a serial port, not yet on a real robot.
+- **32-bit Raspberry Pi OS** ([deploy/pi/README.md](deploy/pi/README.md#32-bit-and-the-raspberry-pi-2)): the installer, test suite, templates, and a running robot are checked inside the official 32-bit images on an emulated Raspberry Pi 2, by the `pi-32bit` workflow. Not yet run on a real Pi 2. The installer explains that object detection needs a 64-bit system.
 - **Core interface** ([docs/NATIVE_CORE.md](docs/NATIVE_CORE.md)): the runtime's hot path sits behind one interface, so an optional compiled core can replace it, chosen with `NERVLYNX_CORE`. Pure Python stays the default and the reference, and every safety decision stays in Python. `/stats` and `report.json` show which core ran.
 - **C++ core** ([core_cpp](core_cpp/README.md), optional): the hot path in C++, with prebuilt wheels on each release, which the Pi installer uses when there is one. At ten times the usual rates it used about a third less CPU than the Python core ([measurements](benchmarks/ros2_comparison/README.md#native-cores)); at normal rates the difference is small.
 - **ROS 2 comparison** ([benchmarks/ros2_comparison](benchmarks/ros2_comparison/README.md)): one small rover workload on NervLynx, `rclpy`, and `rclcpp`, with a script that measures memory, CPU, and latency on the same machine, and results from an ARM and an x86 server, including where ROS 2 is ahead. The `ros2-comparison` workflow repeats the ARM run on a GitHub runner.

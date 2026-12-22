@@ -1,0 +1,75 @@
+name: pi-32bit
+
+# Does the installer work on 32-bit Raspberry Pi OS, on a Raspberry Pi 2's kind of CPU?
+# Uses the official images and emulation, so it shows that things run, not how fast.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["deploy/pi/*.sh", ".github/workflows/pi-32bit.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  core-wheel:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: docker/setup-qemu-action@v3  # some of GitHub's ARM machines can't run 32-bit programs
+        with:
+          platforms: arm
+      - name: Build the 32-bit C++ core wheel, as a release does
+        env:
+          CIBW_ARCHS: armv7l
+        run: |
+          python -m pip install cibuildwheel==4.4.0
+          python -m cibuildwheel core_cpp --output-dir wheelhouse
+      - uses: actions/upload-artifact@v6
+        with:
+          name: core-wheel-armv7l
+          path: wheelhouse/*.whl
+
+  image:
+    needs: core-wheel
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [raspios_lite_armhf_latest, raspios_oldstable_lite_armhf_latest]
+    runs-on: ubuntu-24.04  # has qemu-user-static
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: core-wheel-armv7l
+          path: wheels
+      - name: Download the official image
+        run: |
+          mkdir -p out
+          sudo apt-get update -qq
+          sudo apt-get install -yq qemu-user-static binfmt-support qemu-system-arm parted
+          url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://downloads.raspberrypi.com/${{ matrix.image }})"
+          curl -fsSL "$url" -o "$RUNNER_TEMP/pi.img.xz"
+          curl -fsSL "$url.sha256" | awk -v f="$RUNNER_TEMP/pi.img.xz" '{print $1"  "f}' | sha256sum -c
+          basename "$url" > out/image.txt
+          xz -d "$RUNNER_TEMP/pi.img.xz"
+      - name: Install and run NervLynx in it
+        run: sudo deploy/pi/check_image.sh "$RUNNER_TEMP/pi.img" out --wheels wheels --boot
+      - name: Summary
+        if: always()
+        run: |
+          sudo chown -R "$USER" out
+          for part in image system packages templates extras core pytest boot install; do
+            [ -f "out/$part.txt" ] || continue
+            { echo "### $part"; echo '```'; tail -40 "out/$part.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            text="$(tail -40 "out/$part.txt" | sed -e 's/%/%25/g' -e 's/\x1b\[[0-9;]*m//g' | tr -d '\r' | awk '{printf "%s%%0A", $0}')"
+            echo "::notice title=$part::$text"
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ${{ matrix.image }}
+          path: out/

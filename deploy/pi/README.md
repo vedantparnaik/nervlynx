@@ -2,14 +2,14 @@
 
 ## One command on Raspberry Pi OS
 
-On a Pi with Raspberry Pi OS Bookworm or Trixie (Lite is fine), 64-bit on a Pi 5, Pi 4, or
-Zero 2 W:
+On a Pi 2 or newer, or a Zero 2 W, with Raspberry Pi OS Bookworm or Trixie (Lite is fine),
+32-bit or 64-bit. The original Pi 2 needs the 32-bit version.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/pi/install.sh | bash
 ```
 
-It installs the GPIO, I2C, serial, and camera libraries from apt; creates `~/.venv` with
+It installs the GPIO, I2C, and serial libraries from apt; creates `~/.venv` with
 `--system-site-packages` so it can use them (Bookworm doesn't allow system-wide `pip`);
 installs NervLynx into it, with the prebuilt [C++ core](../../core_cpp/README.md)
 from the latest release when there is one, and puts it on your `PATH`; turns on I2C and SPI; adds you to
@@ -19,7 +19,7 @@ afterwards. Running it again upgrades NervLynx in place.
 
 | Option | Does |
 | --- | --- |
-| `--with ai,voice,mesh` | Also install object detection (ONNX Runtime), on-robot voice (Vosk, espeak-ng), or the Zenoh mesh |
+| `--with camera,ai,voice,mesh` | Also install the camera libraries (picamera2 and OpenCV, about 330 MB to download and 1.3 GB on disk), object detection (ONNX Runtime, and the camera libraries), on-robot voice (Vosk, espeak-ng), or the Zenoh mesh |
 | `--hostname my-rover` | Rename the Pi so it is `my-rover.local` on the network |
 | `--ref v0.3.0` | Install a particular branch, tag, or commit |
 | `--source PATH` | Install from a checkout instead of GitHub |
@@ -30,6 +30,21 @@ Pass options through the pipe with `bash -s --`, for example
 
 CI runs this script on Ubuntu for every change (where the Pi-only steps are skipped). It
 has not yet been run on each Pi model.
+
+### 32-bit, and the Raspberry Pi 2
+
+[`check_image.sh`](check_image.sh) runs this script inside the official 32-bit images
+(Bookworm and Trixie) on an emulated Cortex-A7, the original Pi 2's processor. With the
+compiler taken away, NervLynx installs, its test suite passes, and every project template
+passes `nervlynx test`. The same images then boot on QEMU's Raspberry Pi 2 board, with
+their own kernel and just under 1 GB of memory, and run a robot. The `pi-32bit` workflow
+repeats this.
+
+- **It has not run on a real Pi 2.** Emulation says nothing about speed, and it has no GPIO
+  pins, I2C devices, camera, or motors.
+- **Object detection (`--with ai`) needs a 64-bit system**, because ONNX Runtime has no
+  32-bit packages.
+- **The Pi 1 and the original Zero are not supported or tested.** Their ARMv6 processor is older.
 
 ## A ready-made SD card image
 

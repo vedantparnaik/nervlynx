@@ -50,6 +50,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - uses: docker/setup-qemu-action@v3  # some of GitHub's ARM machines can't run 32-bit programs
+        if: matrix.archs == 'armv7l'
+        with:
+          platforms: arm
       - name: Build and test the wheel
         env:
           CIBW_ARCHS: ${{ matrix.archs }}
