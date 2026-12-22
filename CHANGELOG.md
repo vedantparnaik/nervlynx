@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A live robot uses less CPU: the executor no longer spins for an extra 0.2 ms before each tick on Linux, trace messages are encoded several times faster, and the trace is written in batches (still flushed every second) instead of waking a thread for each message.
+
 ### Added
 
+- **Core interface** ([docs/NATIVE_CORE.md](docs/NATIVE_CORE.md)): the runtime's hot path sits behind one interface, so an optional compiled core can replace it, chosen with `NERVLYNX_CORE`. Pure Python stays the default and the reference, and every safety decision stays in Python. `/stats` and `report.json` show which core ran.
 - **ROS 2 comparison** ([benchmarks/ros2_comparison](benchmarks/ros2_comparison/README.md)): one small rover workload on NervLynx, `rclpy`, and `rclcpp`, with a script that measures memory, CPU, and latency on the same machine, and the results, including where ROS 2 is ahead.
 - **Claude skill** ([.claude/skills/nervlynx/SKILL.md](.claude/skills/nervlynx/SKILL.md)): teaches Claude Code to create, validate, test, simulate, bring up, identify, and deploy NervLynx projects, and to confirm with the person before any command that can move real motors. The README shows how to install it for your own projects.
 - **`nervlynx identify`** ([docs/BRINGUP.md](docs/BRINGUP.md)): drives the robot through bounded drive calibration tests (a breakaway ramp, three straight speeds there and back, spins both ways) and fits the simulator's plant to what wheel odometry and the IMU saw: stiction, top speed, time constant, delay, effective track width, and side imbalance. It reports how far the simulator was from the robot before and after, replaying the same duties, and saves the fit for the project's `skid_steer_sim` node in `calibration.yaml`. `--sim` checks the fit against the project's own simulator.
@@ -24,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- After a few very late wake-ups, the executor could stop sleeping between ticks and spin instead, most easily at high tick rates.
 - The `line-follower` and `wall-follower` templates failed `nervlynx validate`, `sim`, `test`, and `run` with a config error. Validation now accepts (and checks) the `test:` section, and the line sensors `line-follower` asked for exist. `line-follower` also steered away from the line; it now steers towards it, looks for a lost line on the side it last saw it, and follows a closed loop in the simulator.
 - `nervlynx test` checks its limits against the run's report. Before, `max_collisions` and `max_node_errors` never failed and `min_distance_m` never passed. Config errors exit 2, as documented.
 - The Zenoh mesh transport listens on `tcp/0.0.0.0:0` when no `listen:` endpoints are given, instead of Zenoh's default `tcp/[::]:0`, which fails on hosts with IPv6 switched off.

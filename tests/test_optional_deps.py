@@ -37,7 +37,7 @@ def test_importing_nervlynx_stays_light_for_small_boards() -> None:
   )
   result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True)
   assert "loaded=\n" in result.stdout
-  assert int(result.stdout.split("robot_core=")[1]) <= 6
+  assert int(result.stdout.split("robot_core=")[1]) <= 7  # robot_core, live, node_api, metrics, runtime, core, and _core_py without a native core
 
 
 def test_a_config_imports_only_the_drivers_it_uses() -> None:

@@ -13,25 +13,24 @@ or `step()`), so nodes never need locks. Other threads interact only through
 
 from __future__ import annotations
 
-import heapq
 import json
 import random
 import threading
 import time
+import uuid
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Iterable
 
-from robot_core.metrics import Counter, Histogram, MetricsRegistry, label_key
+from robot_core.core import CORE, Counter, Executor, Histogram, Slot, Waker
+from robot_core.metrics import MetricsRegistry, label_key
 from robot_core.runtime import Clock, PipelineRuntime, RuntimeMessage, SystemClock
 
 Output = tuple[str, str, dict[str, Any]]
 Handler = Callable[[RuntimeMessage], Iterable[Output] | None]
 
 ESTOP_TOPIC = "safety.estop"
-_RATE_WINDOW_NS = 2_000_000_000
 _FAULT_COOLDOWN_NS = 1_000_000_000
-_TRACE_ORIGIN_CAPACITY = 8192
 _PAYLOAD_PREVIEW_BYTES = 2048
 
 
@@ -184,59 +183,6 @@ class SensorSourceNode(LiveNode):
     return [(self.topic, self.schema, dict(self.plugin.read()))]
 
 
-@dataclass
-class _Slot:
-  name: str
-  node: LiveNode
-  ctx: NodeContext
-  topics: tuple[str, ...]
-  period_ns: int | None
-  critical: bool
-  stale_after_ns: int | None
-  handlers: dict[str, Handler] = field(default_factory=dict)
-  next_tick_ns: int = 0
-  ticks: int = 0
-  handled: int = 0
-  errors: int = 0
-  consecutive_errors: int = 0
-  breaker_open_until_ns: int = 0
-  breaker_trips: int = 0
-  overruns: int = 0
-  missed_ticks: int = 0
-  skipped: int = 0
-  last_ok_ns: int | None = None
-  stale: bool = False
-  last_error: str | None = None
-  tick_hist: Histogram | None = None
-  lateness_hist: Histogram | None = None
-  handler_hist: Histogram | None = None
-  delivered_counters: dict[str, Counter] = field(default_factory=dict)
-
-
-@dataclass
-class _TopicStats:
-  count: int = 0
-  dropped: int = 0
-  conflated: int = 0
-  recent: deque = field(default_factory=lambda: deque(maxlen=256))
-  latency: Histogram | None = None
-  published_counters: dict[str, Counter] = field(default_factory=dict)
-  last_payload: dict[str, Any] | None = None
-  last_source: str | None = None
-
-  def rate_hz(self, now_ns: int) -> float:
-    """Messages per second over the last couple of seconds (0 once the topic goes quiet)."""
-    stamps = self.recent
-    if len(stamps) < 2 or now_ns - stamps[-1] > _RATE_WINDOW_NS:
-      return 0.0
-    cutoff = now_ns - _RATE_WINDOW_NS
-    in_window = [t for t in stamps if t >= cutoff]
-    if len(in_window) < 2:
-      return 0.0
-    span = in_window[-1] - in_window[0]
-    return (len(in_window) - 1) * 1e9 / span if span > 0 else 0.0
-
-
 def _summary_ms(hist: Histogram | None) -> dict[str, Any]:
   if hist is None:
     return {"count": 0}
@@ -320,9 +266,6 @@ class LiveRuntime(PipelineRuntime):
     self._fault_last_ns: dict[Any, int] = {}
     self._fault_listeners: list[Callable[[FaultEvent], None]] = []
     self._message_listeners: list[Callable[[RuntimeMessage], None]] = []
-    self._max_hops_per_step = max_hops_per_step
-    self._hops_left = max_hops_per_step
-    self._hop_limit_hit = False
     self._breaker_threshold = breaker_threshold
     self._breaker_cooldown_ns = int(breaker_cooldown_s * 1e9)
     self._default_stale_ns = int(stale_after_s * 1e9) if stale_after_s else None
@@ -333,23 +276,17 @@ class LiveRuntime(PipelineRuntime):
       # The executor must wake well inside the stall window or the guard would misfire.
       self._max_idle_sleep_ns = min(self._max_idle_sleep_ns, self._stall_timeout_ns // 4)
     self._stop_requested = False
-    self._slots: dict[str, _Slot] = {}
-    self._tick_slots: list[_Slot] = []
-    self._routes: dict[str, list[tuple[_Slot, Handler]]] = {}
-    self._topics: dict[str, _TopicStats] = {}
-    self._trace_origin: dict[str, int] = {}
+    self._slots: dict[str, Slot] = {}
     self._rng = random.Random(seed if seed is not None else random.SystemRandom().getrandbits(64))
     self._inbox: deque[tuple[str, Any]] = deque()
     self._inbox_lock = threading.Lock()
     self._latest_topics = frozenset(latest_topics)
-    self._latest_enqueued: dict[str, int] = {}
     self._inbox_latest: dict[str, tuple[str, str, dict[str, Any], str]] = {}
     self._inbox_msgs = 0
     self._max_inbox = max_inbox_size
     self._inbox_conflated: dict[str, int] = {}
     self._inbox_overflow: dict[str, int] = {}
-    self._conflated = 0
-    self._wake = threading.Event()
+    self._wake = Waker()
     self._state_lock = threading.RLock()
     self._estop = False
     self._estop_reason = ""
@@ -362,13 +299,18 @@ class LiveRuntime(PipelineRuntime):
     self._started_ns: int | None = None
     self._started_wall = 0.0
     self._steps = 0
-    self._published = 0
-    self._delivered = 0
-    self._dropped = 0
-    self._hop_limit_events = 0
-    self._queue_depth_max = 0
     self._last_step_wall_ns = time.monotonic_ns()
     self._last_gauge_ns = 0
+    self._exec = Executor(
+      self,
+      self._clock,
+      self._new_trace_id,
+      self._message_listeners,
+      self._topic_priority,
+      self._latest_topics,
+      max_queue_size,
+      max_hops_per_step,
+    )
     self._describe_metrics()
     self._m_steps = self.metrics.counter("nervlynx_steps_total")
     self._m_queue = self.metrics.gauge("nervlynx_queue_depth")
@@ -423,24 +365,25 @@ class LiveRuntime(PipelineRuntime):
       raise LiveRuntimeError(f"node {name}: rate_hz must be > 0")
     topics = tuple(input_topics) if input_topics is not None else tuple(node.input_topics)
     stale_ns = int(stale_after_s * 1e9) if stale_after_s else (self._default_stale_ns if critical else None)
-    slot = _Slot(
-      name=name,
-      node=node,
-      ctx=NodeContext(self, name),
-      topics=topics,
-      period_ns=int(1e9 / rate_hz) if rate_hz else None,
-      critical=critical,
-      stale_after_ns=stale_ns,
-    )
+    period_ns = int(1e9 / rate_hz) if rate_hz else None
     labels = label_key({"node": name})
-    slot.handler_hist = self.metrics.histogram("nervlynx_handler_seconds", labels)
-    if slot.period_ns:
-      slot.tick_hist = self.metrics.histogram("nervlynx_tick_seconds", labels)
-      slot.lateness_hist = self.metrics.histogram("nervlynx_tick_lateness_seconds", labels)
-      self._tick_slots.append(slot)
+    slot = Slot(
+      name,
+      node,
+      NodeContext(self, name),
+      topics,
+      period_ns,
+      critical,
+      stale_ns,
+      self.metrics.histogram("nervlynx_handler_seconds", labels),
+      self.metrics.histogram("nervlynx_tick_seconds", labels) if period_ns else None,
+      self.metrics.histogram("nervlynx_tick_lateness_seconds", labels) if period_ns else None,
+    )
+    if period_ns:
+      self._exec.add_tick_slot(slot)
     self._slots[name] = slot
     for topic in topics:
-      self._route(slot, topic, lambda msg, _node=node, _ctx=slot.ctx: _node.on_message(msg, _ctx))
+      self._route(slot, topic, None)
     return node
 
   def subscribe(self, node_name: str, topic: str, handler: Handler) -> None:  # type: ignore[override]
@@ -451,13 +394,18 @@ class LiveRuntime(PipelineRuntime):
     slot.topics = tuple(dict.fromkeys(slot.topics + (topic,)))
     self._route(slot, topic, handler)
 
-  def _route(self, slot: _Slot, topic: str, handler: Handler) -> None:
-    slot.handlers[topic] = handler
-    slot.delivered_counters[topic] = self.metrics.counter(
-      "nervlynx_messages_delivered_total", label_key({"node": slot.name, "topic": topic})
-    )
-    self._routes.setdefault(topic, []).append((slot, handler))
-    self._subscriptions[topic].append((slot.name, handler))
+  def _route(self, slot: Slot, topic: str, handler: Handler | None) -> None:
+    delivered = self.metrics.counter("nervlynx_messages_delivered_total", label_key({"node": slot.name, "topic": topic}))
+    self._exec.add_route(topic, slot, handler, delivered)
+    self._subscriptions[topic].append((slot.name, handler or (lambda msg: slot.node.on_message(msg, slot.ctx))))
+
+  def publish(self, *, topic: str, source: str, schema: str, payload: dict[str, Any], trace_id: str | None = None) -> RuntimeMessage:
+    return self._exec.make_message(source, topic, schema, payload, trace_id or uuid.uuid4().hex)
+
+  @property
+  def node_heartbeats_ns(self) -> dict[str, int]:
+    live = {name: slot.last_ok_ns for name, slot in self._slots.items() if slot.last_ok_ns is not None}
+    return {**self._heartbeats, **live}
 
   def add_message_listener(self, listener: Callable[[RuntimeMessage], None]) -> None:
     """Called on the executor thread for every published message (e.g. a trace recorder)."""
@@ -549,7 +497,7 @@ class LiveRuntime(PipelineRuntime):
     now = self._clock.monotonic_ns()
     self._started_ns = now
     self._started_wall = time.time()
-    ready: list[_Slot] = []
+    ready: list[Slot] = []
     for slot in self._slots.values():
       try:
         slot.node.setup(slot.ctx)
@@ -588,10 +536,9 @@ class LiveRuntime(PipelineRuntime):
     with self._state_lock:
       now = self._clock.monotonic_ns()
       self._drain_inbox()
-      self._hops_left = self._max_hops_per_step
-      self._hop_limit_hit = False
-      processed = self._dispatch()
-      processed += self._run_due_ticks(now)
+      self._exec.begin_step()
+      processed = self._exec.dispatch()
+      processed += self._exec.run_due_ticks(now)
       self._check_liveness(now)
       self._steps += 1
       self._m_steps.inc()
@@ -599,19 +546,14 @@ class LiveRuntime(PipelineRuntime):
       self._last_step_wall_ns = time.monotonic_ns()
       return processed
 
-  def _next_tick_ns(self) -> int | None:
-    if not self._tick_slots:
-      return None
-    return min(slot.next_tick_ns for slot in self._tick_slots)
-
   def next_wakeup_ns(self) -> int | None:
-    if self._queue or self._inbox or self._inbox_latest:
+    if self._exec.queue_depth or self._inbox or self._inbox_latest:
       return self._clock.monotonic_ns()
-    return self._next_tick_ns()
+    return self._exec.next_tick_ns()
 
   def run(self, duration_s: float | None = None, stop_event: threading.Event | None = None) -> None:
     """Run until `duration_s` elapses (runtime clock), `stop_event` is set, or `stop()` is called."""
-    if self._clock.simulated and duration_s is None and stop_event is None and self._tick_slots:
+    if self._clock.simulated and duration_s is None and stop_event is None and self._exec.next_tick_ns() is not None:
       raise LiveRuntimeError("a simulated clock needs duration_s (ticking nodes would otherwise run forever)")
     self.start()
     guard = None
@@ -631,8 +573,8 @@ class LiveRuntime(PipelineRuntime):
         if deadline is not None and now >= deadline:
           break
         if self._clock.simulated:
-          wake = self._next_tick_ns()
-          if self._queue or self._inbox or self._inbox_latest:
+          wake = self._exec.next_tick_ns()
+          if self._exec.queue_depth or self._inbox or self._inbox_latest:
             # Only a hop-budget overflow leaves work queued; still advance so a message
             # loop cannot freeze simulated time.
             wake = now + 1_000_000 if wake is None else min(wake, now + 1_000_000)
@@ -661,68 +603,41 @@ class LiveRuntime(PipelineRuntime):
   def _new_trace_id(self) -> str:
     return f"{self._rng.getrandbits(128):032x}"
 
-  def _topic_stats(self, topic: str) -> _TopicStats:
-    stats = self._topics.get(topic)
-    if stats is None:
-      stats = self._topics[topic] = _TopicStats()
-      stats.latency = self.metrics.histogram("nervlynx_trace_latency_seconds", label_key({"topic": topic}))
-    return stats
-
   def _emit(self, source: str, topic: str, schema: str, payload: dict[str, Any], trace_id: str | None) -> RuntimeMessage:
-    now = self._clock.monotonic_ns()
-    is_root = trace_id is None
-    msg = self.publish(
-      topic=topic,
-      source=source,
-      schema=schema,
-      payload=payload,
-      trace_id=self._new_trace_id() if is_root else trace_id,
-    )
-    tid = msg.envelope.trace_id
-    stats = self._topic_stats(topic)
-    stats.count += 1
-    stats.recent.append(now)
-    stats.last_payload = payload
-    stats.last_source = source
-    counter = stats.published_counters.get(source)
-    if counter is None:
-      counter = stats.published_counters[source] = self.metrics.counter(
-        "nervlynx_messages_published_total", label_key({"source": source, "topic": topic})
-      )
-    counter.inc()
-    self._published += 1
-    if is_root:
-      self._trace_origin[tid] = now
-      if len(self._trace_origin) > _TRACE_ORIGIN_CAPACITY:
-        del self._trace_origin[next(iter(self._trace_origin))]
-    else:
-      origin = self._trace_origin.get(tid)
-      if origin is not None and stats.latency is not None:
-        stats.latency.observe((now - origin) / 1e9)
-    for listener in self._message_listeners:
-      listener(msg)
-    if len(self._queue) >= self._max_queue_size:
-      stats.dropped += 1
-      self._dropped += 1
-      self.metrics.inc("nervlynx_messages_dropped_total", 1, label_key({"reason": "backpressure", "topic": topic}))
-      self._record_fault(
-        "backpressure",
-        f"backpressure drop: queue full while inserting topic={topic}",
-        dedupe_key=("backpressure", topic),
-      )
-      return msg
-    self._enqueue_counter += 1
-    if topic in self._latest_topics:
-      self._latest_enqueued[topic] = self._enqueue_counter
-    heapq.heappush(self._queue, (self._topic_priority.get(topic, 100), self._enqueue_counter, msg))
-    if len(self._queue) > self._queue_depth_max:
-      self._queue_depth_max = len(self._queue)
-    return msg
+    return self._exec.emit(source, topic, schema, payload, trace_id)
 
-  def _count_conflated(self, topic: str, n: int) -> None:
-    self._topic_stats(topic).conflated += n
-    self._conflated += n
+  # Called by the core: series it creates on first use, and everything out of the ordinary.
+
+  def _latency_hist(self, topic: str) -> Histogram:
+    return self.metrics.histogram("nervlynx_trace_latency_seconds", label_key({"topic": topic}))
+
+  def _published_counter(self, source: str, topic: str) -> Counter:
+    return self.metrics.counter("nervlynx_messages_published_total", label_key({"source": source, "topic": topic}))
+
+  def _on_backpressure(self, topic: str) -> None:
+    self.metrics.inc("nervlynx_messages_dropped_total", 1, label_key({"reason": "backpressure", "topic": topic}))
+    self._record_fault(
+      "backpressure",
+      f"backpressure drop: queue full while inserting topic={topic}",
+      dedupe_key=("backpressure", topic),
+    )
+
+  def _on_conflated(self, topic: str, n: int) -> None:
     self.metrics.inc("nervlynx_messages_conflated_total", n, label_key({"topic": topic}))
+
+  def _on_hop_limit(self) -> None:
+    self._m_hops.inc()
+    self._record_fault("hop_limit", "pipeline hop limit reached", dedupe_key="hop_limit")
+
+  def _on_overrun(self, slot: Slot) -> None:
+    self.metrics.inc("nervlynx_tick_overruns_total", 1, label_key({"node": slot.name}))
+
+  def _on_breaker_drop(self, topic: str) -> None:
+    self.metrics.inc("nervlynx_messages_dropped_total", 1, label_key({"reason": "breaker_open", "topic": topic}))
+
+  def _on_breaker_closed(self, slot: Slot) -> None:
+    self.metrics.set_gauge("nervlynx_node_breaker_open", 0, label_key({"node": slot.name}))
+    self._record_fault("breaker_closed", f"circuit breaker closed for node {slot.name}", node=slot.name, severity="info")
 
   def _drain_inbox(self) -> None:
     with self._inbox_lock:
@@ -734,10 +649,9 @@ class LiveRuntime(PipelineRuntime):
       conflated, self._inbox_conflated = self._inbox_conflated, {}
       overflow, self._inbox_overflow = self._inbox_overflow, {}
     for topic, n in conflated.items():
-      self._count_conflated(topic, n)
+      self._exec.count_conflated(topic, n)
     for topic, n in overflow.items():
-      self._topic_stats(topic).dropped += n
-      self._dropped += n
+      self._exec.count_dropped(topic, n)
       self.metrics.inc("nervlynx_messages_dropped_total", n, label_key({"reason": "inbox_full", "topic": topic}))
       self._record_fault("backpressure", f"inbox full: dropped {n} external message(s) on topic={topic}", dedupe_key=("inbox_full", topic))
     for kind, data in items:
@@ -761,104 +675,10 @@ class LiveRuntime(PipelineRuntime):
     for topic, schema, payload, source in latest:
       self._emit(source, topic, schema, payload, None)
 
-  def _run_due_ticks(self, now: int) -> int:
-    processed = 0
-    for slot in self._tick_slots:
-      if now < slot.next_tick_ns:
-        continue
-      period = slot.period_ns or 1
-      lateness = now - slot.next_tick_ns
-      if lateness >= period:
-        slot.overruns += 1
-        slot.missed_ticks += lateness // period
-        self.metrics.inc("nervlynx_tick_overruns_total", 1, label_key({"node": slot.name}))
-        slot.next_tick_ns = now + period
-      else:
-        slot.next_tick_ns += period
-      if slot.lateness_hist is not None:
-        slot.lateness_hist.observe(lateness / 1e9)
-      if self._breaker_blocks(slot, now):
-        slot.skipped += 1
-        continue
-      slot.ctx._current_trace = None
-      started = time.perf_counter_ns()
-      try:
-        out = slot.node.tick(slot.ctx)
-      except Exception as exc:
-        self._node_failed(slot, exc, "tick")
-        continue
-      finally:
-        if slot.tick_hist is not None:
-          slot.tick_hist.observe((time.perf_counter_ns() - started) / 1e9)
-      slot.ticks += 1
-      self._node_ok(slot)
-      if out:
-        for topic, schema, payload in out:
-          self._emit(slot.name, topic, schema, payload, None)
-      processed += self._dispatch()
-    return processed
-
-  def _dispatch(self) -> int:
-    """Deliver queued messages until the queue empties or the step's hop budget runs out."""
-    processed = 0
-    while self._queue:
-      if self._hops_left <= 0:
-        if not self._hop_limit_hit:
-          self._hop_limit_hit = True
-          self._hop_limit_events += 1
-          self._m_hops.inc()
-          self._record_fault("hop_limit", "pipeline hop limit reached", dedupe_key="hop_limit")
-        break
-      _, counter, msg = heapq.heappop(self._queue)
-      topic = msg.envelope.topic
-      if topic in self._latest_topics and counter != self._latest_enqueued.get(topic):
-        self._count_conflated(topic, 1)
-        continue
-      self._hops_left -= 1
-      processed += 1
-      for slot, handler in self._routes.get(msg.envelope.topic, ()):
-        self._deliver(slot, handler, msg)
-    return processed
-
-  def _deliver(self, slot: _Slot, handler: Handler, msg: RuntimeMessage) -> None:
-    if self._breaker_blocks(slot, self._clock.monotonic_ns()):
-      slot.skipped += 1
-      self.metrics.inc("nervlynx_messages_dropped_total", 1, label_key({"reason": "breaker_open", "topic": msg.envelope.topic}))
-      return
-    slot.ctx._current_trace = msg.envelope.trace_id
-    started = time.perf_counter_ns()
-    try:
-      out = handler(msg)
-    except Exception as exc:
-      self._node_failed(slot, exc, f"on_message({msg.envelope.topic})")
-      return
-    finally:
-      slot.ctx._current_trace = None
-      if slot.handler_hist is not None:
-        slot.handler_hist.observe((time.perf_counter_ns() - started) / 1e9)
-    slot.handled += 1
-    self._delivered += 1
-    counter = slot.delivered_counters.get(msg.envelope.topic)
-    if counter is not None:
-      counter.inc()
-    self._node_ok(slot)
-    if out:
-      for topic, schema, payload in out:
-        self._emit(slot.name, topic, schema, payload, msg.envelope.trace_id)
-
-  def _breaker_blocks(self, slot: _Slot, now: int) -> bool:
+  def _breaker_blocks(self, slot: Slot, now: int) -> bool:
     return slot.breaker_open_until_ns != 0 and now < slot.breaker_open_until_ns
 
-  def _node_ok(self, slot: _Slot) -> None:
-    slot.last_ok_ns = self._clock.monotonic_ns()
-    self._heartbeats[slot.name] = slot.last_ok_ns
-    slot.consecutive_errors = 0
-    if slot.breaker_open_until_ns:
-      slot.breaker_open_until_ns = 0
-      self.metrics.set_gauge("nervlynx_node_breaker_open", 0, label_key({"node": slot.name}))
-      self._record_fault("breaker_closed", f"circuit breaker closed for node {slot.name}", node=slot.name, severity="info")
-
-  def _node_failed(self, slot: _Slot, exc: Exception, where: str) -> None:
+  def _node_failed(self, slot: Slot, exc: Exception, where: str) -> None:
     now = self._clock.monotonic_ns()
     slot.errors += 1
     slot.consecutive_errors += 1
@@ -957,7 +777,7 @@ class LiveRuntime(PipelineRuntime):
     self.metrics.inc("nervlynx_executor_stalls_total")
     self._record_fault("stall", f"executor stalled for {age_ns / 1e9:.3f}s; actuators hard-stopped", severity="critical")
 
-  def _call_quietly(self, slot: _Slot, method: str) -> None:
+  def _call_quietly(self, slot: Slot, method: str) -> None:
     try:
       getattr(slot.node, method)(slot.ctx)
     except Exception as exc:
@@ -996,17 +816,17 @@ class LiveRuntime(PipelineRuntime):
         pass
 
   def _update_gauges(self, now: int) -> None:
-    self._m_queue.set(len(self._queue))
+    self._m_queue.set(self._exec.queue_depth)
     if now - self._last_gauge_ns < 100_000_000:
       return
     self._last_gauge_ns = now
     if self._started_ns is not None:
       self._m_uptime.set((now - self._started_ns) / 1e9)
-    self.metrics.set_gauge("nervlynx_queue_depth_max", self._queue_depth_max)
+    self.metrics.set_gauge("nervlynx_queue_depth_max", self._exec.queue_depth_max)
     for slot in self._slots.values():
       if slot.last_ok_ns is not None:
         self.metrics.set_gauge("nervlynx_node_heartbeat_age_seconds", (now - slot.last_ok_ns) / 1e9, label_key({"node": slot.name}))
-    for topic, stats in self._topics.items():
+    for topic, stats in self._exec.topics.items():
       self.metrics.set_gauge("nervlynx_topic_rate_hz", round(stats.rate_hz(now), 3), label_key({"topic": topic}))
 
   def _describe_metrics(self) -> None:
@@ -1040,7 +860,7 @@ class LiveRuntime(PipelineRuntime):
   def last_payload(self, topic: str) -> dict[str, Any] | None:
     """A copy of the newest payload published on `topic` (safe from any thread)."""
     with self._state_lock:
-      stats = self._topics.get(topic)
+      stats = self._exec.topics.get(topic)
       if stats is None or stats.last_payload is None:
         return None
       return json.loads(json.dumps(stats.last_payload, default=str))
@@ -1109,12 +929,12 @@ class LiveRuntime(PipelineRuntime):
           "dropped": stats.dropped,
           "conflated": stats.conflated,
           "latest_only": topic in self._latest_topics,
-          "subscribers": [slot.name for slot, _ in self._routes.get(topic, ())],
+          "subscribers": [name for name, _ in self._subscriptions.get(topic, ())],
           "last_source": stats.last_source,
           "latency_ms": _summary_ms(stats.latency),
           "last": _payload_preview(stats.last_payload),
         }
-        for topic, stats in sorted(self._topics.items())
+        for topic, stats in sorted(self._exec.topics.items())
       }
       with self._fault_lock:
         recent = list(self._fault_events)[-fault_limit:] if fault_limit > 0 else []
@@ -1136,13 +956,14 @@ class LiveRuntime(PipelineRuntime):
           "events": self._estop_events,
         },
         "executor": {
+          "core": CORE,
           "steps": self._steps,
-          "queue_depth": len(self._queue),
-          "queue_depth_max": self._queue_depth_max,
-          "hop_limit_events": self._hop_limit_events,
+          "queue_depth": self._exec.queue_depth,
+          "queue_depth_max": self._exec.queue_depth_max,
+          "hop_limit_events": self._exec.hop_limit_events,
           "stalls": self._stalls,
         },
-        "messages": {"published": self._published, "delivered": self._delivered, "dropped": self._dropped, "conflated": self._conflated},
+        "messages": {"published": self._exec.published, "delivered": self._exec.delivered, "dropped": self._exec.dropped, "conflated": self._exec.conflated},
         "nodes": nodes,
         "topics": topics,
         "faults": faults,

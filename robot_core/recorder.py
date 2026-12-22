@@ -61,6 +61,35 @@ def encode_message(msg: RuntimeMessage) -> dict[str, object]:
   return _encode(msg)
 
 
+def _encode_unknown(value: object) -> object:
+  return _encode_payload(value) if isinstance(value, bytes) else str(value)
+
+
+_LINE_ENCODER = json.JSONEncoder(separators=(",", ":"), default=_encode_unknown)
+
+
+def encode_line(msg: RuntimeMessage) -> str:
+  """One JSONL trace line, newline included.
+
+  Leaves the walk over the payload to the JSON encoder, which is several times faster than
+  `encode_message` on a LiDAR scan. Only keys JSON cannot hold need that slower path.
+  """
+  e = msg.envelope
+  row = {
+    "topic": e.topic,
+    "source": e.source,
+    "sequence": e.sequence,
+    "monotonic_time_ns": e.monotonic_time_ns,
+    "trace_id": e.trace_id,
+    "schema": e.schema,
+    "payload": msg.payload,
+  }
+  try:
+    return _LINE_ENCODER.encode(row) + "\n"
+  except TypeError:
+    return json.dumps(encode_message(msg), separators=(",", ":"), default=str) + "\n"
+
+
 def decode_message(row: dict[str, object]) -> RuntimeMessage:
   return _decode(row)
 
