@@ -39,7 +39,8 @@ if the robot hits anything, which makes a good test.
 
 ## Put it on a Raspberry Pi
 
-On the Pi (Raspberry Pi OS Bookworm or Trixie, 64-bit; Pi 5, Pi 4, and Zero 2 W), one
+On the Pi (a Pi 2 or newer or a Zero 2 W, on Raspberry Pi OS Bookworm or Trixie; 32-bit is
+[tested in emulation](deploy/pi/README.md#32-bit-and-the-raspberry-pi-2)), one
 command installs the GPIO, I2C, and camera libraries, a virtualenv that can use them, and
 NervLynx, then runs `nervlynx doctor` (details and options in
 [deploy/pi/README.md](deploy/pi/README.md)). The `pi-image` workflow builds a ready-made

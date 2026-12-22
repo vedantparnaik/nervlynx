@@ -79,10 +79,18 @@ if ! has apt-get; then
   echo "This installer is for Raspberry Pi OS (or another Debian-based system with apt)." >&2
   exit 1
 fi
-MODEL="$(tr -d '\0' </proc/device-tree/model 2>/dev/null || true)"
+MODEL="$(cat /proc/device-tree/model 2>/dev/null | tr -d '\0' || true)"
 case "$MODEL" in
   "Raspberry Pi"*) say "Setting up NervLynx on a $MODEL for $TARGET_USER" ;;
   *) warn "this does not look like a Raspberry Pi (${MODEL:-no device-tree model}); installing anyway, hardware steps may be skipped" ;;
+esac
+
+case ",$WITH," in
+  *,ai,*)
+    if [ "$(dpkg --print-architecture)" = armhf ]; then
+      echo "Object detection (--with ai) needs 64-bit Raspberry Pi OS: ONNX Runtime has no 32-bit packages. Everything else works on 32-bit." >&2
+      exit 1
+    fi ;;
 esac
 
 say "Installing system packages"

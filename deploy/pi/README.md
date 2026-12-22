@@ -2,8 +2,8 @@
 
 ## One command on Raspberry Pi OS
 
-On a Pi with Raspberry Pi OS Bookworm or Trixie (Lite is fine), 64-bit on a Pi 5, Pi 4, or
-Zero 2 W:
+On a Pi 2 or newer, or a Zero 2 W, with Raspberry Pi OS Bookworm or Trixie (Lite is fine),
+32-bit or 64-bit. The original Pi 2 needs the 32-bit version.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/pi/install.sh | bash
@@ -30,6 +30,21 @@ Pass options through the pipe with `bash -s --`, for example
 
 CI runs this script on Ubuntu for every change (where the Pi-only steps are skipped). It
 has not yet been run on each Pi model.
+
+### 32-bit, and the Raspberry Pi 2
+
+[`check_image.sh`](check_image.sh) runs this script inside the official 32-bit images
+(Bookworm and Trixie) on an emulated Cortex-A7, the original Pi 2's processor. With the
+compiler taken away, NervLynx installs, its test suite passes, and every project template
+passes `nervlynx test`. The same images then boot on QEMU's Raspberry Pi 2 board, with
+their own kernel and just under 1 GB of memory, and run a robot. The `pi-32bit` workflow
+repeats this.
+
+- **It has not run on a real Pi 2.** Emulation says nothing about speed, and it has no GPIO
+  pins, I2C devices, camera, or motors.
+- **Object detection (`--with ai`) needs a 64-bit system**, because ONNX Runtime has no
+  32-bit packages.
+- **The Pi 1 and the original Zero are not supported or tested.** Their ARMv6 processor is older.
 
 ## A ready-made SD card image
 
