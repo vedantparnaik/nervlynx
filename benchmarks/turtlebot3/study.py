@@ -103,9 +103,13 @@ def run_once(variant: str, cap_mb: int | None, args: argparse.Namespace) -> dict
     env.pop("LD_LIBRARY_PATH", None)
   else:
     env["LD_PRELOAD"] = str(args.tuned / "udev_lds02.so")
+  # Linux charges a file's memory to whoever read it first. Empty the file cache, so that a setup
+  # pays for its own libraries instead of finding them already loaded by an earlier run.
+  os.sync()
+  Path("/proc/sys/vm/drop_caches").write_text("3")
   group = cgroup(f"burger-{os.getpid()}-{time.monotonic_ns()}", cap_mb)
   robot_out = work / "burger.json"
-  robot = subprocess.Popen([str(args.nervlynx_bin / "python"), str(HERE / "fake_burger.py"), "--dir", str(work / "burger"), "--out", str(robot_out)])
+  robot = subprocess.Popen([sys.executable, str(HERE / "fake_burger.py"), "--dir", str(work / "burger"), "--out", str(robot_out)], env={**os.environ, "PYTHONPATH": str(HERE.parents[1])})
   while not (work / "burger" / "lidar").exists():
     time.sleep(0.05)
   log = (work / "log.txt").open("w+")
