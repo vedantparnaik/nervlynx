@@ -114,7 +114,7 @@ At ten times the rates (median of 4 runs of 5 s):
 | Python | 37 MB | 10.4% (9.2 to 10.5) | 0.02 / 0.05 ms |
 | Rust core | 37 MB | 7.0% (5.8 to 8.5) | 0.01 / 0.03 ms |
 | C++ core | 38 MB | 6.6% (6.0 to 7.4) | 0.01 / 0.03 ms |
-| ROS 2 C++ (rclcpp), composed | 36 MB | 8.9% (7.7 to 9.0) | 0.00 / 0.02 ms |
+| ROS 2 C++ (rclcpp), composed | 36 MB | 8.9% (7.7 to 9.0) | 0.005 / 0.02 ms |
 | 0.2.0 as released, as shipped | 37 MB | 30.7% (24.8 to 36.9) | 0.06 / 0.12 ms |
 | Python, as shipped | 38 MB | 13.9% (13.2 to 14.6) | 0.04 / 0.10 ms |
 | Rust core, as shipped | 38 MB | 11.9% (10.5 to 12.8) | 0.03 / 0.07 ms |
