@@ -2,7 +2,7 @@
 
 ## Versioning
 
-1. Update `pyproject.toml` `version` to the next **SemVer** value (`MAJOR.MINOR.PATCH`).
+1. Update `version` in `pyproject.toml` and `core_cpp/pyproject.toml` to the next **SemVer** value (`MAJOR.MINOR.PATCH`).
 2. Update `CHANGELOG.md`: move items from `[Unreleased]` into a dated section for the new version, and set the compare links at the bottom.
 3. Merge to `main` via pull request when changes are ready.
 
@@ -16,7 +16,7 @@
    git push origin v0.2.0
    ```
 
-3. The [release workflow](../.github/workflows/release.yml) builds `dist/` with `python -m build` and attaches wheels and sdists to a **GitHub Release** with auto-generated notes.
+3. The [release workflow](../.github/workflows/release.yml) builds `dist/` with `python -m build` and attaches wheels and sdists to a **GitHub Release** with auto-generated notes. The [cpp-core workflow](../.github/workflows/cpp-core.yml) then adds the C++ core's prebuilt wheels; check that the `aarch64` and `armv7l` ones are there, because the Pi installer uses them.
 
 ## PyPI (optional)
 
