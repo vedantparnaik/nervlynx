@@ -1,9 +1,12 @@
 import json
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from robot_core.nervlynx_cli import app
+from robot_core.scaffold import TEMPLATES, TEMPLATES_DIR
+from robot_core.sim import SimWorld, _segment_distance
 
 runner = CliRunner()
 
@@ -89,3 +92,87 @@ def test_commands_explain_a_missing_robot_yaml(tmp_path: Path, monkeypatch) -> N
     result = runner.invoke(app, [command])
     assert result.exit_code == 1
     assert "robot.yaml not found. Create a project with: nervlynx new my-robot" in result.stdout
+
+
+def test_every_template_folder_is_offered() -> None:
+  assert {path.name for path in TEMPLATES_DIR.iterdir() if path.is_dir()} == set(TEMPLATES)
+
+
+@pytest.mark.parametrize("template", sorted(TEMPLATES))
+def test_every_template_validates_simulates_tests_and_runs(template: str, tmp_path: Path, monkeypatch) -> None:
+  root = new_project(tmp_path, "starter", "--template", template)
+  monkeypatch.chdir(root)
+  commands = [["validate"], ["sim", "--fast", "--duration-s", "60", "--strict", "--quiet"], ["test"]]
+  if template != "follow-me":  # its detector needs the `ai` extra and a model download
+    commands.append(["run", "--duration-s", "0.3", "--no-server", "--quiet"])
+  for command in commands:
+    result = runner.invoke(app, command)
+    assert result.exit_code == 0, f"nervlynx {' '.join(command)}: {result.stdout}"
+
+
+def simulate(root: Path, run_dir: Path, seconds: int) -> tuple[dict, list[dict]]:
+  result = runner.invoke(app, ["sim", str(root / "robot.yaml"), "--fast", "--duration-s", str(seconds), "--strict", "--quiet", "--run-dir", str(run_dir)])
+  assert result.exit_code == 0, result.stdout
+  status = json.loads((run_dir / "report.json").read_text(encoding="utf-8"))["nodes"]["sim"]["status"]
+  odom = [json.loads(line)["payload"] for line in (run_dir / "trace.jsonl").read_text(encoding="utf-8").splitlines() if '"odom"' in line]
+  return status, [p for p in odom if "x_m" in p]
+
+
+def test_line_follower_template_laps_the_line_without_leaving_it(tmp_path: Path) -> None:
+  status, odom = simulate(new_project(tmp_path, "tracer", "--template", "line-follower"), tmp_path / "run", 120)
+  world = SimWorld.from_dict(status["world"])
+  legs = list(zip(world.line, world.line[1:]))
+  assert len(odom) > 1000
+  assert max(min(_segment_distance(p["x_m"], p["y_m"], a, b) for a, b in legs) for p in odom) < 0.05
+  lap_m = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in legs)
+  assert status["distance_m"] > 1.5 * lap_m
+
+
+def test_wall_follower_template_laps_the_room_near_its_wall(tmp_path: Path) -> None:
+  status, odom = simulate(new_project(tmp_path, "corridor", "--template", "wall-follower"), tmp_path / "run", 120)
+  # Round both obstacles, along the far wall, and back.
+  assert max(p["x_m"] for p in odom) > 4.0 and max(p["y_m"] for p in odom) > 1.5
+  assert odom[-1]["distance_m"] > 12.0 and status["collisions"] == 0
+
+
+BLIND = """
+name: blind
+nodes:
+  - {plugin: scripted_drive, rate_hz: 20, params: {steps: [{linear: 0.6, angular: 0.0, duration_s: 60}]}}
+  - plugin: skid_steer_drive
+    rate_hz: 50
+    params: {driver: l298n, left: [{name: left, in1: 5, in2: 6, en: 12}], right: [{name: right, in1: 20, in2: 21, en: 13}]}
+  - {plugin: skid_steer_sim, rate_hz: 50, params: {world: {width_m: 3.0, height_m: 2.0}}}
+test:
+  duration_s: 10
+"""
+
+
+@pytest.mark.parametrize(
+  ("limits", "exit_code", "message"),
+  [
+    ("  max_collisions: 0\n", 1, "collisions 1 > max_collisions 0"),
+    ("  max_collisions: 1\n  min_distance_m: 1.0\n  max_node_errors: 0\n", 0, "PASS"),
+    ("  min_distance_m: 5.0\n", 1, "m < min_distance_m 5.0"),
+    ("  max_colisions: 0\n", 2, "unknown test key: max_colisions"),
+    ("  max_collisions: none\n", 2, "test.max_collisions must be an integer >= 0"),
+  ],
+)
+def test_nervlynx_test_enforces_the_limits_in_robot_yaml(limits: str, exit_code: int, message: str, tmp_path: Path, monkeypatch) -> None:
+  monkeypatch.chdir(tmp_path)
+  Path("robot.yaml").write_text(BLIND + limits, encoding="utf-8")
+  result = runner.invoke(app, ["test"])
+  assert result.exit_code == exit_code and message in result.stdout, result.stdout
+
+
+def test_nervlynx_test_counts_node_errors(tmp_path: Path, monkeypatch) -> None:
+  root = new_project(tmp_path)
+  monkeypatch.chdir(root)
+  (root / "nodes" / "avoid.py").write_text(
+    'from nervlynx import node\n\n\n@node(inputs=["range.front"], outputs="cmd.drive", rate_hz=20)\ndef avoid(front, *, stop_m=0.4, clear_m=0.7):\n  raise RuntimeError("oops")\n',
+    encoding="utf-8",
+  )
+  with (root / "robot.yaml").open("a", encoding="utf-8") as f:
+    f.write("test:\n  max_node_errors: 0\n")
+  result = runner.invoke(app, ["test"])
+  assert result.exit_code == 1 and "max_node_errors 0" in result.stdout, result.stdout

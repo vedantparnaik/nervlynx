@@ -195,7 +195,7 @@ used next to its report.
 | --- | --- | --- |
 | `skid_steer_drive` | DC motors on L298N, TB6612, or BTS7960 drivers | below |
 | `heartbeat` | A pin that toggles while the robot may move, so hardware can cut motor power when it stops | below |
-| `hcsr04_range`, `mpu6050_imu`, `gps_nmea`, `lidar` | Distance, IMU, GPS, and LiDAR sensors | below |
+| `hcsr04_range`, `ir_line_sensors`, `mpu6050_imu`, `gps_nmea`, `lidar` | Distance, line, IMU, GPS, and LiDAR sensors | below |
 | `camera`, `detector` | Pi or USB camera, and object detection on its frames | below |
 | `pca9685_servos` | Hobby servos on a PCA9685 board | below |
 | `wheel_odometry`, `esp32_link` | Odometry from encoders; motors and encoders on a microcontroller | below, [ESP32_LINK.md](ESP32_LINK.md) |
@@ -315,6 +315,18 @@ Targets block the robot, its range sensors, and its LiDAR, are hidden behind obs
 and wait rather than walk into the robot. A box's height shrinks with distance just as a
 real person's does, which is what the follow-me template steers by.
 
+A dark line on the floor goes in `world.line`, and simulated `line_sensors` see it, publishing
+the same `{"on_line"}` payload on `ir.<name>` as the `ir_line_sensors` node:
+
+```yaml
+    world:
+      line: [[0.5, 0.5], [2.5, 0.5], [2.5, 2.0], [0.5, 0.5]]   # ends where it starts: a loop
+      line_width_m: 0.03
+    line_sensors:                          # forward_m: ahead of the centre (default: the front edge)
+      - {name: left, left_m: 0.025}        # left_m: to the left of the middle (negative: right)
+      - {name: right, left_m: -0.025}
+```
+
 `lidar` takes `topic` (`scan`), `bins` (360), `range_min_m` / `range_max_m` (0.05 / 8.0),
 `noise_m`, and `every_n_ticks` (5, so 10 Hz at `rate_hz` 50); simulated scans also carry
 the `pose` they were taken from. The dashboard draws the scan in the world view and in a
@@ -339,6 +351,17 @@ simulator on `range.<name>` at 15 Hz by default.
 | `name` / `topic` | `front` / `range.<name>` | Output topic |
 | `max_range_m` | 2.0 | Readings are capped here; `hit` is false at the cap |
 | `backend` | `mock` | `gpiozero` or `auto` on the robot; mock publishes `mock_distance_m` (default: nothing in range) |
+
+### `ir_line_sensors`
+
+A row of digital IR reflection sensors (TCRT5000 modules and similar) read through gpiozero.
+Publishes `{"on_line": true|false}` on `ir.<name>` for each sensor, at 50 Hz by default.
+Power the modules from 3.3 V: their output follows their supply.
+
+| Param | Default | Meaning |
+| --- | --- | --- |
+| `sensors` | required | List of `{name, pin, invert}`: BCM pin, and `invert: true` if the output is LOW over the line (default: HIGH) |
+| `backend` | `mock` | `gpiozero` or `auto` on the robot; the mock never sees a line |
 
 ### `camera`
 

@@ -3,6 +3,7 @@
 hcsr04_range  HC-SR04 ultrasonic distance -> range.<name> {"distance_m", "max_range_m", "hit"}
 mpu6050_imu   MPU6050-family IMU over I2C -> imu {"accel_mps2", "gyro_dps", "temp_c"}
 vl53l0x_range VL53L0X time-of-flight range -> range.<name> {"distance_m", "max_range_m", "hit"}
+ir_line_sensors  Row of TCRT5000-style reflection sensors -> ir.<name> {"on_line"}
 bno055_imu    BNO055 absolute-orientation IMU -> imu {"accel_mps2", "gyro_dps", "euler_deg", "quaternion", "temp_c"}
 wheel_encoder GPIO quadrature encoder -> encoder.<name> {"ticks", "delta_ticks", "speed_mps", "distance_m"}
 
@@ -137,6 +138,85 @@ class HCSR04Range(LiveNode):
 
   def gpio_pins(self) -> dict[int, str]:
     return {self.trigger: "trigger", self.echo: "echo"}
+
+
+class IRLineSensors(LiveNode):
+  """A row of digital IR reflection sensors (TCRT5000 modules and similar) looking at the floor.
+
+  Each sensor publishes {"on_line": bool} on `ir.<name>`. A dark line reflects little light,
+  and most modules then drive their output HIGH; set `invert: true` on a sensor whose output
+  is LOW over the line. Power 5 V-tolerant modules from 3.3 V: their output follows their
+  supply, and the Pi's pins are not 5 V tolerant.
+  """
+
+  rate_hz = 50.0
+
+  def __init__(self, *, sensors: list[dict[str, Any]], backend: str = "mock") -> None:
+    if not isinstance(sensors, list) or not sensors:
+      raise ValueError("sensors must be a non-empty list, e.g. [{name: left, pin: 17}]")
+    self.sensors: list[tuple[str, int, bool]] = []
+    for idx, raw in enumerate(sensors):
+      where = f"sensors[{idx}]"
+      if not isinstance(raw, dict):
+        raise ValueError(f"{where} must be a mapping, e.g. {{name: left, pin: 17}}")
+      unknown = sorted(set(raw) - {"name", "pin", "invert"})
+      if unknown:
+        raise ValueError(f"{where}: unknown fields {', '.join(unknown)}")
+      name, invert = raw.get("name"), raw.get("invert", False)
+      if not isinstance(name, str) or not name.strip():
+        raise ValueError(f"{where}.name must be a non-empty string")
+      if not isinstance(invert, bool):
+        raise ValueError(f"{where}.invert must be true or false")
+      self.sensors.append((name, _bcm_pin(raw.get("pin"), f"{where}.pin"), invert))
+    if len({name for name, _, _ in self.sensors}) != len(self.sensors):
+      raise ValueError("sensors names must be unique")
+    if len({pin for _, pin, _ in self.sensors}) != len(self.sensors):
+      raise ValueError("sensors must be on different pins")
+    self.backend_name = backend
+    self.resolved_backend: str | None = None
+    self.on_line: dict[str, bool] = {}
+    self._devices: dict[str, Any] = {}
+
+  def setup(self, ctx: NodeContext) -> None:
+    self.resolved_backend = resolve_backend(self.backend_name)
+    if self.backend_name == "auto":
+      ctx.fault(f"hardware backend auto resolved to {self.resolved_backend}", severity="info", kind="hardware")
+    if self.resolved_backend == "mock":
+      return
+    if self.resolved_backend != "gpiozero":
+      raise HardwareUnavailable("ir_line_sensors needs the gpiozero backend (sudo apt install python3-gpiozero python3-lgpio)")
+    from gpiozero import DigitalInputDevice  # type: ignore[import-not-found]
+
+    try:
+      for name, pin, invert in self.sensors:
+        # The modules drive the pin both ways, so no pull resistor; active means "on the line".
+        self._devices[name] = DigitalInputDevice(pin, pull_up=None, active_state=not invert)
+    except Exception:
+      self._close()
+      raise
+
+  def tick(self, ctx: NodeContext) -> Iterable[Output] | None:
+    # The mock twin sees bare floor everywhere.
+    self.on_line = {name: bool(self._devices[name].is_active) if self._devices else False for name, _, _ in self.sensors}
+    return [(f"ir.{name}", "LineSensor", {"on_line": seen}) for name, seen in self.on_line.items()]
+
+  def _close(self) -> None:
+    for device in self._devices.values():
+      device.close()
+    self._devices = {}
+
+  def teardown(self, ctx: NodeContext) -> None:
+    self._close()
+
+  def status(self) -> dict[str, Any]:
+    return {
+      "on_line": dict(self.on_line),
+      "backend": self.resolved_backend or self.backend_name,
+      "pins": {name: pin for name, pin, _ in self.sensors},
+    }
+
+  def gpio_pins(self) -> dict[int, str]:
+    return {pin: name for name, pin, _ in self.sensors}
 
 
 _WHO_AM_I = {0x68: "MPU6050", 0x70: "MPU6500", 0x71: "MPU9250", 0x73: "MPU9255"}

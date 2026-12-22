@@ -22,6 +22,7 @@ LIVE_BUILTINS: dict[str, str] = {
   "hcsr04_range": "robot_core.sensors:HCSR04Range",
   "mpu6050_imu": "robot_core.sensors:MPU6050Imu",
   "vl53l0x_range": "robot_core.sensors:VL53L0XRange",
+  "ir_line_sensors": "robot_core.sensors:IRLineSensors",
   "bno055_imu": "robot_core.sensors:BNO055Imu",
   "wheel_encoder": "robot_core.sensors:WheelEncoder",
   "camera": "robot_core.camera:CameraNode",
@@ -38,7 +39,7 @@ LIVE_BUILTINS: dict[str, str] = {
   "heartbeat": "robot_core.heartbeat:Heartbeat",
 }
 
-_TOP_LEVEL_KEYS = {"name", "description", "runtime", "safety", "hardware", "nodes", "devices", "mesh"}
+_TOP_LEVEL_KEYS = {"name", "description", "runtime", "safety", "hardware", "nodes", "devices", "mesh", "test"}
 _RUNTIME_KEYS = {
   "clock",
   "max_queue_size",
@@ -55,6 +56,7 @@ _RUNTIME_KEYS = {
 _SAFETY_KEYS = {"stale_after_s", "estop_on_stale", "start_in_estop"}
 _HARDWARE_KEYS = {"backend"}
 _NODE_KEYS = {"name", "plugin", "input_topics", "rate_hz", "critical", "stale_after_s", "topic", "schema", "params", "only", "placement"}
+_TEST_KEYS = {"duration_s", "max_collisions", "min_distance_m", "max_node_errors"}
 MODES = ("robot", "sim")
 
 
@@ -151,6 +153,8 @@ def validate_live_config(
       continue
     for extra in sorted(set(_section(cfg, key)) - allowed):
       issues.append(f"unknown {key} key: {extra}")
+
+  issues += _test_issues(cfg.get("test"))
 
   runtime = _section(cfg, "runtime")
   if runtime.get("clock", "system") not in ("system", "simulated"):
@@ -281,6 +285,23 @@ def validate_live_config(
     else:
       issues.append(f"{prefix}.plugin not found in registry: {plugin}")
   return issues + _pin_conflicts(pin_claims)
+
+
+def _test_issues(test: Any) -> list[str]:
+  """Problems in the `test:` section, the limits `nervlynx test` checks a simulated run against."""
+  if test is None:
+    return []
+  if not isinstance(test, dict):
+    return ["test must be a mapping, e.g. {duration_s: 30, max_collisions: 0}"]
+  issues = [f"unknown test key: {key}" for key in sorted(set(test) - _TEST_KEYS, key=str)]
+  if "duration_s" in test and (not _is_number(test["duration_s"]) or test["duration_s"] <= 0):
+    issues.append("test.duration_s must be a positive number")
+  if "min_distance_m" in test and (not _is_number(test["min_distance_m"]) or test["min_distance_m"] < 0):
+    issues.append("test.min_distance_m must be a number >= 0")
+  for key in ("max_collisions", "max_node_errors"):
+    if key in test and (not isinstance(test[key], int) or isinstance(test[key], bool) or test[key] < 0):
+      issues.append(f"test.{key} must be an integer >= 0")
+  return issues
 
 
 def _pin_conflicts(claims: list[tuple[str, str, Any, Any, dict[int, str]]]) -> list[str]:

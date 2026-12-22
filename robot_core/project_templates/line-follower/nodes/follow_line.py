@@ -1,7 +1,8 @@
 """Line follower: steer to keep the centre IR sensor over the line.
 
-Three sensors: left, centre, right — each publishes True when over the line (dark surface).
-The weighted error drives a P-controller for steering; linear speed drops when turning hard.
+Three sensors, left, centre, and right, each say whether they are over the line (dark
+surface). The weighted error drives a P-controller for steering, and the robot slows down
+while it steers. When every sensor loses the line, it turns towards the side it last saw it.
 """
 
 from nervlynx import node
@@ -18,21 +19,24 @@ def follow_line(
     centre,
     right,
     *,
+    state,
     cruise=0.35,
     turn_gain=0.7,
     speed_drop=0.5,
+    search_turn=0.4,
 ):
-    l = float(left.get("on_line", False))
-    c = float(centre.get("on_line", False))
-    r = float(right.get("on_line", False))
+    l, c, r = left["on_line"], centre["on_line"], right["on_line"]
 
-    # Weighted position error: -1 (hard left) to +1 (hard right)
-    # positive = line is to the right → turn right (positive angular)
-    error = (r - l) * 0.5
-    if not l and not c and not r:
-        # Lost the line: spin slowly to search
-        return {"linear": 0.0, "angular": 0.3}
+    if not (l or c or r):
+        # Lost the line: turn in place towards the side it was last seen on
+        return {"linear": 0.0, "angular": search_turn * state.get("side", 1)}
 
-    angular = turn_gain * error
-    linear = cruise * (1.0 - speed_drop * abs(error))
-    return {"linear": round(linear, 3), "angular": round(angular, 3)}
+    # Where the line is: +1 (left) to -1 (right). Positive angular turns left.
+    error = (float(l) - float(r)) / (1 + float(c))
+    if error:
+        state["side"] = 1 if error > 0 else -1
+
+    return {
+        "linear": round(cruise * (1.0 - speed_drop * abs(error)), 3),
+        "angular": round(turn_gain * error, 3),
+    }

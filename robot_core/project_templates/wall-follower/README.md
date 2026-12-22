@@ -9,7 +9,7 @@ triggers in-place left turns to avoid obstacles.  Edit `nodes/follow_wall.py` to
 ```bash
 nervlynx sim           # watch it in the simulated corridor
 nervlynx validate      # check robot.yaml
-nervlynx test          # 30-second simulation: assert no collisions
+nervlynx test          # a simulated minute: keeps moving, hits nothing
 nervlynx run           # on the Pi after wiring
 ```
 

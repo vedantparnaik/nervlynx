@@ -69,5 +69,7 @@ nodes:
         - {name: side,  angle_deg: -90, beam_deg: 15, max_range_m: 0.8, noise_m: 0.01}
 
 test:
-  duration_s: 30
+  duration_s: 60
   max_collisions: 0
+  min_distance_m: 3.0
+  max_node_errors: 0
