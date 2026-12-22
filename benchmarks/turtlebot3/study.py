@@ -49,14 +49,17 @@ def stat(group: Path, file: str) -> dict[str, int]:
   return {k: int(v) for k, v in (line.split() for line in (group / file).read_text().splitlines())}
 
 
-def pss_mb(group: Path) -> float:
-  total = 0
+def pss_mb(group: Path) -> dict[str, float]:
+  """Memory in use by each program, with shared libraries split between the processes using them."""
+  out: dict[str, float] = {}
   for pid in (group / "cgroup.procs").read_text().split():
     try:
-      total += int(re.search(r"^Pss:\s+(\d+)", Path(f"/proc/{pid}/smaps_rollup").read_text(), re.M)[1])  # type: ignore[index]
+      kb = int(re.search(r"^Pss:\s+(\d+)", Path(f"/proc/{pid}/smaps_rollup").read_text(), re.M)[1])  # type: ignore[index]
+      name = Path(f"/proc/{pid}/comm").read_text().strip()
+      out[name] = round(out.get(name, 0.0) + kb / 1024, 2)
     except (OSError, TypeError):
       pass  # it just exited
-  return total / 1024
+  return out
 
 
 def commands(variant: str, work: Path, args: argparse.Namespace) -> list[list[str]]:
@@ -115,7 +118,7 @@ def run_once(variant: str, cap_mb: int | None, args: argparse.Namespace) -> dict
   procs = [subprocess.Popen(cmd, env=env, cwd=work, stdout=log, stderr=subprocess.STDOUT, preexec_fn=enter, start_new_session=True) for cmd in todo]
   time.sleep(args.warmup_s)
   cpu0, t0 = stat(group, "cpu.stat")["usage_usec"], time.monotonic()
-  pss: list[float] = []
+  pss: list[dict[str, float]] = []
   while time.monotonic() - t0 < args.seconds:
     time.sleep(min(2.0, args.seconds / 4))
     pss.append(pss_mb(group))
@@ -147,7 +150,7 @@ def run_once(variant: str, cap_mb: int | None, args: argparse.Namespace) -> dict
   result: dict[str, object] = {
     "variant": variant, "cap_mb": cap_mb, "oom_kills": events["oom_kill"], "exited": exited,
     "delivered": round(delivered, 4), "trials": len(trials), "closest_m": min((t["gap_m"] for t in trials), default=None),
-    "pss_mb": round(statistics.median(pss), 1), "anon_mb": round(anon, 1), "peak_mb": round(peak, 1), "cpu_pct": round(cpu_pct, 2),
+    "pss_mb": round(statistics.median(sum(p.values()) for p in pss), 2), "pss_by_program": pss[-1], "anon_mb": round(anon, 1), "peak_mb": round(peak, 1), "cpu_pct": round(cpu_pct, 2),
     "first_move_s": first,
   }
   result["passed"] = not events["oom_kill"] and not exited and delivered >= PASS_COMMANDS and bool(trials) and all(t["gap_m"] > 0 for t in trials)

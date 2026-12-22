@@ -34,7 +34,7 @@ jobs:
           /tmp/nlx/bin/pip install -q . ./core_cpp pyserial
       - name: Install ROS 2 and build TurtleBot3's software, following ROBOTIS's guide
         run: |
-          sudo apt-get install -yq ros-jazzy-ros-base ros-jazzy-rmw-cyclonedds-cpp python3-argcomplete python3-colcon-common-extensions libboost-system-dev build-essential \
+          sudo apt-get install -yq ros-jazzy-ros-base ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-cyclonedds-cpp python3-argcomplete python3-colcon-common-extensions libboost-system-dev build-essential \
             ros-jazzy-hls-lfcd-lds-driver ros-jazzy-turtlebot3-msgs ros-jazzy-dynamixel-sdk ros-jazzy-xacro libudev-dev >/dev/null
           mkdir -p ~/turtlebot3_ws/src && cd ~/turtlebot3_ws/src
           for repo in turtlebot3 ld08_driver coin_d4_driver; do
