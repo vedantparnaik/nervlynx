@@ -51,7 +51,8 @@ scripted_drive / HTTP teleop --cmd.drive--> skid_steer_drive --PWM--> motors
 ```
 
 The stall guard, watchdog, and e-stop sit outside this path and can stop the motors
-regardless of what the nodes are doing.
+while a node misbehaves, as long as the process itself is running and a node is not stuck
+in C code holding Python's lock (see the [safety model](LIVE_RUNTIME.md#safety-model)).
 
 ## Related documentation
 
