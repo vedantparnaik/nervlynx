@@ -19,7 +19,7 @@ your machine from the [releases page](https://github.com/vedantparnaik/nervlynx/
 and `pip install` it.
 
 To build from source instead, you need a C++17 compiler and nothing else (no CMake, no
-pybind11): `pip install ./nervlynx_core_cpp`.
+pybind11): `pip install ./core_cpp`.
 
 ## Use
 

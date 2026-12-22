@@ -1,10 +1,10 @@
 name: cpp-core
 
-# The optional C++ core (nervlynx_core_cpp/): the whole test suite with it forced on, and
+# The optional C++ core (core_cpp/): the whole test suite with it forced on, and
 # prebuilt abi3 wheels, so a Raspberry Pi installs it without a compiler.
 on:
   pull_request:
-    paths: ["nervlynx_core_cpp/**", "robot_core/**", "tests/**", ".github/workflows/cpp-core.yml"]
+    paths: ["core_cpp/**", "robot_core/**", "tests/**", ".github/workflows/cpp-core.yml"]
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
       - name: Install NervLynx and the C++ core
         run: |
           python -m pip install -U pip
-          pip install -e ".[dev]" ./nervlynx_core_cpp
+          pip install -e ".[dev]" ./core_cpp
       - name: Every test, on the C++ core
         run: pytest -q
 
@@ -55,7 +55,7 @@ jobs:
           CIBW_ARCHS: ${{ matrix.archs }}
         run: |
           python -m pip install cibuildwheel==4.4.0
-          python -m cibuildwheel nervlynx_core_cpp --output-dir wheelhouse
+          python -m cibuildwheel core_cpp --output-dir wheelhouse
       - uses: actions/upload-artifact@v6
         with:
           name: nervlynx-core-cpp-${{ matrix.os }}-${{ matrix.archs }}

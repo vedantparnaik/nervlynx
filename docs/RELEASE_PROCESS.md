@@ -2,7 +2,7 @@
 
 ## Versioning
 
-1. Update `version` in `pyproject.toml` and `nervlynx_core_cpp/pyproject.toml` to the next **SemVer** value (`MAJOR.MINOR.PATCH`).
+1. Update `version` in `pyproject.toml` and `core_cpp/pyproject.toml` to the next **SemVer** value (`MAJOR.MINOR.PATCH`).
 2. Update `CHANGELOG.md`: move items from `[Unreleased]` into a dated section for the new version, and set the compare links at the bottom.
 3. Merge to `main` via pull request when changes are ready.
 

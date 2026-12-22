@@ -56,7 +56,7 @@ Names: `INTERFACE = 1`, `Counter`, `Gauge`, `Histogram`, `Waker`, `Slot`, `Topic
 
 ## The C++ core
 
-[`nervlynx_core_cpp/`](../nervlynx_core_cpp/README.md) is the core NervLynx ships. Each
+[`core_cpp/`](../core_cpp/README.md) is the core NervLynx ships. Each
 release has a prebuilt wheel for 64-bit and 32-bit Raspberry Pi OS, x86-64 Linux, macOS,
 and Windows, and the [Pi installer](../deploy/pi/README.md) picks the right one, so a Pi
 never compiles it. A Rust core with the same interface measured level with it
