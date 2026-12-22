@@ -1,0 +1,6 @@
+[
+{"route": "ros2_apt", "commands": 13, "download_mb": 387, "disk_mb": 1968, "seconds_on_this_server": 88, "robot_moved": true, "stopped_for_box": 4},
+{"route": "ros2_source", "commands": 36, "download_mb": 348, "disk_mb": 1378, "seconds_on_this_server": 156, "robot_moved": true, "stopped_for_box": 4},
+{"route": "nervlynx", "commands": 5, "download_mb": 31, "disk_mb": 165, "seconds_on_this_server": 24, "robot_moved": true, "stopped_for_box": 5},
+{"route": "ros2_docker", "commands": 10, "download_mb": 570, "disk_mb": 2588, "seconds_on_this_server": 70, "robot_moved": true, "stopped_for_box": 4}
+]
