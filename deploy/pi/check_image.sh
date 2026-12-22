@@ -28,6 +28,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# sudo inside the image needs an emulator that passes on a program's setuid bit (flag C).
+if [ -e /proc/sys/fs/binfmt_misc/qemu-arm ]; then echo -1 > /proc/sys/fs/binfmt_misc/qemu-arm; fi
+printf '%s' ':qemu-arm:M::\x7f\x45\x4c\x46\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x28\x00:\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/bin/qemu-arm-static:CF' \
+  > /proc/sys/fs/binfmt_misc/register
+
 # Room for the installer. QEMU's SD card must be a power of two in size.
 truncate -s 8G "$IMAGE"
 parted -s "$IMAGE" resizepart 2 100%
@@ -45,7 +50,8 @@ rm -f "$ROOT/etc/resolv.conf"; cat /etc/resolv.conf > "$ROOT/etc/resolv.conf"
 # sudo drops the environment, and with it the choice of CPU.
 echo 'Defaults env_keep += "QEMU_CPU"' > "$ROOT/etc/sudoers.d/qemu-cpu"
 in_pi() { chroot "$ROOT" /usr/bin/env -i QEMU_CPU=cortex-a7 LANG=C.UTF-8 HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin "$@"; }
-in_pi id pi >/dev/null 2>&1 || in_pi useradd -m -s /bin/bash pi
+in_pi id pi >/dev/null 2>&1 || in_pi useradd -m pi
+in_pi usermod -s /bin/bash pi  # an image that has not had its first boot has no login shell
 echo 'pi ALL=(ALL) NOPASSWD: ALL' > "$ROOT/etc/sudoers.d/pi-check"
 as_pi() { in_pi su - pi -c "export QEMU_CPU=cortex-a7 PATH=\$HOME/.venv/bin:\$PATH; $1"; }
 
@@ -61,6 +67,11 @@ mkdir "$ROOT/home/pi/nervlynx"
 git -C "$REPO" -c safe.directory="$REPO" archive HEAD | tar -x -C "$ROOT/home/pi/nervlynx"
 if [ -n "$WHEELS" ]; then cp -r "$WHEELS" "$ROOT/home/pi/wheels"; fi
 in_pi chown -R pi: /home/pi
+
+# With no compiler, anything that has no prebuilt package fails here instead of on someone's Pi.
+for compiler in gcc g++; do
+  if [ -e "$ROOT/usr/bin/$compiler" ]; then in_pi sh -c "chmod -x \$(readlink -f /usr/bin/$compiler)"; fi
+done
 
 echo "== installer"
 as_pi 'bash ~/nervlynx/deploy/pi/install.sh --source ~/nervlynx' 2>&1 | tee "$OUT/install.txt"

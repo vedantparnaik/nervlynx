@@ -79,7 +79,7 @@ if ! has apt-get; then
   echo "This installer is for Raspberry Pi OS (or another Debian-based system with apt)." >&2
   exit 1
 fi
-MODEL="$(tr -d '\0' </proc/device-tree/model 2>/dev/null || true)"
+MODEL="$(cat /proc/device-tree/model 2>/dev/null | tr -d '\0' || true)"
 case "$MODEL" in
   "Raspberry Pi"*) say "Setting up NervLynx on a $MODEL for $TARGET_USER" ;;
   *) warn "this does not look like a Raspberry Pi (${MODEL:-no device-tree model}); installing anyway, hardware steps may be skipped" ;;
