@@ -1,0 +1,15 @@
+name: burger
+description: >
+  A TurtleBot3 Burger that drives forward and stops for obstacles, the same behaviour as
+  ROBOTIS's turtlebot3_obstacle_detection example.
+
+hardware:
+  backend: auto
+
+nodes:
+  - plugin: stop_for_obstacles
+  - {name: base, plugin: opencr, critical: true}
+  - {name: scanner, plugin: lidar, params: {model: ld19, baud: 115200, range_min_m: 0.02}}  # the LDS-02 speaks the LD19 protocol
+  - name: odometry
+    plugin: wheel_odometry
+    params: {encoder_topic: opencr.encoders, wheel_diameter_m: 0.066, ticks_per_rev: 4096, track_width_m: 0.16}
