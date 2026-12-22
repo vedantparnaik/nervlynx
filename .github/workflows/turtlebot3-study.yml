@@ -1,0 +1,68 @@
+# Runs benchmarks/turtlebot3 on a GitHub-hosted ARM runner (free for public repositories):
+# a TurtleBot3 Burger's job on NervLynx and on ROS 2, with memory capped. Not a Raspberry Pi.
+name: turtlebot3-study
+
+on:
+  workflow_dispatch:
+    inputs:
+      repeats: {default: "5"}
+      seconds: {default: "120"}
+      caps: {default: "1024 512"}
+  push:
+    branches: ["turtlebot3-study"]  # a short trial run
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - name: Add the ROS 2 package source
+        run: |
+          version=$(curl -fsSL https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
+          curl -fsSL -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${version}/ros2-apt-source_${version}.noble_all.deb"
+          sudo apt-get install -yq /tmp/ros2-apt-source.deb
+          sudo apt-get update -q
+          mkdir -p out
+          apt-cache policy ros-jazzy-turtlebot3-bringup ros-jazzy-turtlebot3-node ros-jazzy-turtlebot3-example ros-jazzy-ld08-driver ros-jazzy-turtlebot3 | tee out/apt.txt
+      - name: Install NervLynx
+        run: |
+          python3 -m venv /tmp/nlx
+          /tmp/nlx/bin/pip install -q . ./core_cpp pyserial
+      - name: Install ROS 2 and build TurtleBot3's software, following ROBOTIS's guide
+        run: |
+          sudo apt-get install -yq ros-jazzy-ros-base ros-jazzy-rmw-cyclonedds-cpp python3-argcomplete python3-colcon-common-extensions libboost-system-dev build-essential \
+            ros-jazzy-hls-lfcd-lds-driver ros-jazzy-turtlebot3-msgs ros-jazzy-dynamixel-sdk ros-jazzy-xacro libudev-dev >/dev/null
+          mkdir -p ~/turtlebot3_ws/src && cd ~/turtlebot3_ws/src
+          for repo in turtlebot3 ld08_driver coin_d4_driver; do
+            git clone -q --depth 1 -b jazzy "https://github.com/ROBOTIS-GIT/$repo"
+            echo "$repo $(git -C "$repo" rev-parse HEAD)" | tee -a "$GITHUB_WORKSPACE/out/versions.txt"
+          done
+          rm -r turtlebot3/turtlebot3_cartographer turtlebot3/turtlebot3_navigation2
+          cd .. && source /opt/ros/jazzy/setup.bash
+          colcon build --symlink-install
+          cmake -S "$GITHUB_WORKSPACE/benchmarks/turtlebot3/ros2_tuned" -B /tmp/tuned && cmake --build /tmp/tuned
+          dpkg-query -W ros-jazzy-rclcpp ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-cyclonedds-cpp python3 | tee -a "$GITHUB_WORKSPACE/out/versions.txt"
+          lscpu > "$GITHUB_WORKSPACE/out/lscpu.txt"
+      - name: Measure
+        run: |
+          source /opt/ros/jazzy/setup.bash && source ~/turtlebot3_ws/install/setup.bash
+          sudo -E env "PATH=$PATH" "PYTHONPATH=$PYTHONPATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" python3 benchmarks/turtlebot3/study.py \
+            --nervlynx-bin /tmp/nlx/bin --tuned /tmp/tuned --cap-mb ${{ inputs.caps || '1024 512' }} \
+            --repeats ${{ inputs.repeats || '1' }} --seconds ${{ inputs.seconds || '20' }} --out out/arm64.json | tee out/table.md
+          cat out/table.md >> "$GITHUB_STEP_SUMMARY"
+      - name: What went wrong, if anything
+        if: always()
+        run: |
+          python3 -c "
+          import json
+          for r in json.load(open('out/arm64.json'))['runs']:
+            if 'log_tail' in r: print('==', r['variant'], r['cap_mb'], r['log_tail'])"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: turtlebot3-study-arm64
+          path: out/
