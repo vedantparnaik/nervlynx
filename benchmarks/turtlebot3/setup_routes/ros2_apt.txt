@@ -6,7 +6,7 @@ export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' ht
 curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
 sudo dpkg -i /tmp/ros2-apt-source.deb
 sudo apt update
-sudo apt install ros-jazzy-ros-base ros-jazzy-turtlebot3-bringup ros-jazzy-turtlebot3-example
+sudo apt install ros-jazzy-ros-base ros-jazzy-turtlebot3-bringup ros-jazzy-turtlebot3-example ros-jazzy-ld08-driver
 echo 'source /opt/ros/jazzy/setup.bash; export TURTLEBOT3_MODEL=burger LDS_MODEL=LDS-02' >> ~/.bashrc
 source ~/.bashrc
 sudo sed -i 's/enable_stamped_cmd_vel: true/enable_stamped_cmd_vel: false/' /opt/ros/jazzy/share/turtlebot3_bringup/param/burger.yaml
