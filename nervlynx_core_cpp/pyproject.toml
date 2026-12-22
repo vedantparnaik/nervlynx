@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nervlynx-core-cpp"
+version = "0.2.0"
+description = "Optional C++ hot path for the NervLynx live runtime (core interface 1)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[tool.setuptools]
+py-modules = []
+
+[tool.cibuildwheel]
+# One abi3 wheel per platform serves every Python from 3.10.
+build = "cp310-*"
+skip = "*-musllinux_* *-win32 *-manylinux_i686"
+test-requires = ["pytest"]
+# The tests are NervLynx's own, run with this core forced on.
+test-command = "pip install {project} && cd {project} && python -m pytest -q tests/test_core.py tests/test_live_runtime.py tests/test_latest_topics.py"
+test-environment = { NERVLYNX_CORE = "cpp" }
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64", "aarch64", "armv7l"]  # CIBW_ARCHS in CI picks one per runner
+
+[tool.cibuildwheel.macos]
+archs = ["x86_64", "arm64"]
