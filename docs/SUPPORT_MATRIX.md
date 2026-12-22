@@ -8,7 +8,7 @@ NervLynx support levels are organized by platform and validation depth.
 | --- | --- | --- | --- |
 | Python | 3.10, 3.11, 3.12 | Yes | Core tests run on all listed versions. |
 | OS | Ubuntu 24.04 (GitHub runner), macOS 14+, Windows 11+ (best effort) | Ubuntu (full), others (community validation) | Use Python 3.11 for strongest parity with CI. |
-| CPU arch | x86_64, arm64 | x86_64 in CI, arm64 via edge scripts | arm64 is intended for edge targets using deploy scripts. |
+| CPU arch | x86_64, arm64, armv7 | x86_64 in CI, arm64 via edge scripts, armv7 emulated by the `pi-32bit` workflow | arm64 and armv7 are intended for edge targets using deploy scripts. armv7 has no object detection. |
 
 ## Hardware Target Tiers
 
