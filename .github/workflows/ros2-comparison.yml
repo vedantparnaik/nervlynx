@@ -1,0 +1,61 @@
+# Runs benchmarks/ros2_comparison on a GitHub-hosted ARM runner (free for public repositories)
+# with the official ROS 2 packages. Start it from the Actions tab; it takes about 20 minutes.
+name: ros2-comparison
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    container: ubuntu:24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install Python and add the ROS 2 package source
+        run: |
+          apt-get update -q
+          apt-get install -yq --no-install-recommends ca-certificates curl git python3 python3-venv
+          version=$(curl -fsSL https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
+          curl -fsSL -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${version}/ros2-apt-source_${version}.noble_all.deb"
+          apt-get install -yq /tmp/ros2-apt-source.deb
+          apt-get update -q
+      - uses: actions/checkout@v5
+      - name: Install NervLynx, and record install sizes
+        run: |
+          mkdir -p out
+          python3 -m venv /opt/nlx
+          before=$(du -sm --apparent-size /opt/nlx | cut -f1)
+          /opt/nlx/bin/pip install -q .
+          after=$(du -sm --apparent-size /opt/nlx | cut -f1)
+          echo "nervlynx: $((after - before)) MB added to a virtualenv" | tee out/sizes.txt
+          for packages in "ros-jazzy-rclpy ros-jazzy-rclcpp ros-jazzy-sensor-msgs ros-jazzy-geometry-msgs ros-jazzy-rmw-fastrtps-cpp" "ros-jazzy-ros-core ros-jazzy-rmw-fastrtps-cpp"; do
+            echo "$packages:" | tee -a out/sizes.txt
+            { apt-get install --no-install-recommends --assume-no $packages || true; } | grep -E '^(Need to get|After this)' | tee -a out/sizes.txt
+          done
+      - name: Install ROS 2 and build the C++ version
+        run: |
+          apt-get install -yq --no-install-recommends ros-jazzy-ros-core ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-cyclonedds-cpp build-essential cmake
+          source /opt/ros/jazzy/setup.bash
+          cmake -S benchmarks/ros2_comparison/rclcpp_rover -B /tmp/rover
+          cmake --build /tmp/rover
+          dpkg-query -W ros-jazzy-rclpy ros-jazzy-rclcpp ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-cyclonedds-cpp python3 | tee out/versions.txt
+          lscpu | tee out/lscpu.txt
+      - name: Measure
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          run() { python3 benchmarks/ros2_comparison/compare.py --nervlynx-bin /opt/nlx/bin --rover /tmp/rover/rover --seconds 10 --warmup-s 3 "$@"; }
+          run --repeats 5 --output-json out/arm64_rates_x1.json | tee out/table_x1.md
+          run --repeats 3 --scale 10 --output-json out/arm64_rates_x10.json \
+            --only nervlynx nervlynx_bare rclpy rclpy_events rclcpp nervlynx_mesh rclpy_multi rclcpp_multi | tee out/table_x10.md
+          { echo '### Normal rates'; cat out/table_x1.md; echo; echo '### Ten times the rates'; cat out/table_x10.md; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ros2-comparison-arm64
+          path: out/
