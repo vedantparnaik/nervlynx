@@ -1,0 +1,9 @@
+name: bench_rover
+description: The comparison workload as a NervLynx project. compare.py sets the rates.
+
+nodes:
+  - {name: imu, plugin: imu_source, rate_hz: 100}
+  - {name: lidar, plugin: lidar_source, rate_hz: 10}
+  - {name: obstacle, plugin: obstacle_filter}
+  - {name: controller, plugin: controller}
+  - {name: motors, plugin: motor_sink}
