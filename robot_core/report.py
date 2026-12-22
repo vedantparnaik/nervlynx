@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from robot_core.live import FaultEvent, LiveRuntime
-from robot_core.recorder import encode_message
+from robot_core.recorder import encode_line
 from robot_core.runtime import RuntimeMessage
 
 
@@ -182,7 +182,7 @@ class TraceRecorder:
     if self._max is not None and self._queued >= self._max:
       self.skipped += 1
       return
-    if self._writer.put(json.dumps(encode_message(msg), separators=(",", ":"), default=str) + "\n"):
+    if self._writer.put(encode_line(msg)):
       self._queued += 1
 
   def flush(self, timeout_s: float = 5.0) -> bool:
