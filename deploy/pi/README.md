@@ -19,7 +19,7 @@ afterwards. Running it again upgrades NervLynx in place.
 
 | Option | Does |
 | --- | --- |
-| `--with camera,ai,voice,mesh` | Also install the camera libraries (picamera2 and OpenCV, about 330 MB to download and 1.3 GB on disk), object detection (ONNX Runtime, and the camera libraries), on-robot voice (Vosk, espeak-ng), or the Zenoh mesh |
+| `--with camera,ai,voice,mesh` | Also install the camera libraries (picamera2 and OpenCV, about 350 MB to download and 1.4 GB on disk), object detection (ONNX Runtime, and the camera libraries), on-robot voice (Vosk, espeak-ng), or the Zenoh mesh |
 | `--hostname my-rover` | Rename the Pi so it is `my-rover.local` on the network |
 | `--ref v0.3.0` | Install a particular branch, tag, or commit |
 | `--source PATH` | Install from a checkout instead of GitHub |

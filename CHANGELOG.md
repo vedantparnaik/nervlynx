@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **The Pi installer no longer installs the camera libraries unless you ask**, with `--with camera` or `--with ai`. They were about 330 MB of its 350 MB apt download on 64-bit Raspberry Pi OS Lite, and 1.3 GB of disk. `nervlynx doctor` says what to install when a camera is plugged in without them, and the ready-made SD card image still includes them.
+- **The Pi installer no longer installs the camera libraries unless you ask**, with `--with camera` or `--with ai`. They were about 350 MB of its 350 MB apt download on 64-bit Raspberry Pi OS Lite, and 1.4 GB of disk. `nervlynx doctor` says what to install when a camera is plugged in without them, and the ready-made SD card image still includes them.
 - A live robot uses less CPU: the executor no longer spins for an extra 0.2 ms before each tick on Linux, trace messages are encoded several times faster, and the trace is written in batches (still flushed every second) instead of waking a thread for each message.
 
 ### Added
