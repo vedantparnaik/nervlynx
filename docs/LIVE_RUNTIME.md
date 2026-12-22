@@ -8,7 +8,8 @@ envelopes, topics, and plugins, and adds the pieces you need when hardware is at
 - **Continuous executor** (`LiveRuntime`): fixed-rate ticks on the real clock or a
   simulated one, priority dispatch, per-step hop budget, deterministic trace IDs in sim.
 - **Safety layers**: drive deadman, latched e-stop, liveness watchdog, per-node circuit
-  breaker, and an out-of-band stall guard that stops actuators if the executor hangs.
+  breaker, and a stall guard thread that stops actuators if the executor hangs. None of them can act
+  once the whole process is killed or frozen (see the [safety model](#safety-model)).
 - **Hardware**: gpiozero / RPi.GPIO / mock pin backends plus `auto` (real pins on a
   Raspberry Pi, mock everywhere else), BTS7960 and TB6612 motor drivers, and a
   skid-steer drive node with stiction kick, slew limiting, and duty floors.
@@ -73,8 +74,8 @@ robot-core top http://127.0.0.1:9120
    ```
 
    Open `http://<pi-address>:9120/` on a laptop and hold W/A/S/D. The motors stop 0.25 s
-   after you let go (deadman), and the red **E-STOP** button always works, with or without
-   control access. The packs cap speed with `max_speed: 0.6`; raise it once the robot
+   after you let go (deadman), and the red **E-STOP** button works with or without
+   control access, as long as NervLynx is running. The packs cap speed with `max_speed: 0.6`; raise it once the robot
    behaves.
 
 4. To run at boot, see `deploy/systemd/nervlynx-rover.service`. It sends SIGINT on stop so
@@ -539,7 +540,19 @@ Hailo and TensorRT backends have not been run on that hardware yet.
 
 ## Safety model
 
-Layered so that no single failure leaves motors running:
+These layers stop the motors for most single failures, such as a node that raises or
+hangs, or a sensor that goes silent. (`@node` functions pause on stale inputs; a
+`LiveNode` class has to check their age itself.) **They cannot stop them when the whole NervLynx
+process is killed or frozen, or while a node is stuck in C code that never releases
+Python's lock (the GIL)**: every software layer runs inside that process, and the motor
+pins can keep their last value. For those, fit the heartbeat circuit in the last row or a
+motor board with its own command timeout, and keep a physical e-stop within reach. The
+circuit has not been tested on a real robot yet.
+
+If other nodes might crash or hang the process, run the drive as its own
+[mesh device](MESH.md), even on the same computer. Its deadman then outlives them, though
+not the drive's own process.
+
 
 | Layer | Trigger | Effect |
 | --- | --- | --- |

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - A live robot uses less CPU: the executor no longer spins for an extra 0.2 ms before each tick on Linux, trace messages are encoded several times faster, and the trace is written in batches (still flushed every second) instead of waking a thread for each message.
+- The safety docs no longer say that no single failure leaves the motors running. Software cannot stop them once the whole NervLynx process is killed or frozen, or while a node is stuck in C code holding Python's lock; the docs now say so, and what to fit for it.
 
 ### Added
 
