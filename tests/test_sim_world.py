@@ -104,3 +104,28 @@ def test_world_configuration_errors_are_explained() -> None:
     SkidSteerSim(world=ARENA, range_sensors=[{"name": "a"}, {"name": "a"}])
   with pytest.raises(ValueError, match="start needs a world"):
     SkidSteerSim(start=[0.0, 0.0, 0.0])
+
+
+def test_line_sensors_see_the_line_from_where_they_are_mounted() -> None:
+  world = {"width_m": 4, "height_m": 3, "line": [[1.0, 1.5], [3.0, 1.5]], "line_width_m": 0.03}
+  sensors = [{"name": "left", "left_m": 0.025}, {"name": "centre"}, {"name": "right", "left_m": -0.025}]
+
+  def seen(x: float, y: float, heading_deg: float) -> dict:
+    plant = SkidSteerSim(world=world, start=[x, y, heading_deg], line_sensors=sensors)
+    return {topic: payload["on_line"] for topic, _, payload in plant._read_line()}
+
+  assert seen(2.0, 1.5, 0.0) == {"ir.left": False, "ir.centre": True, "ir.right": False}
+  assert seen(2.0, 1.475, 0.0) == {"ir.left": True, "ir.centre": False, "ir.right": False}  # the line is to its left
+  assert seen(2.0, 1.475, 180.0) == {"ir.left": False, "ir.centre": False, "ir.right": True}
+  assert seen(2.95, 1.5, 0.0) == {"ir.left": False, "ir.centre": False, "ir.right": False}  # past the end
+  status = SkidSteerSim(world=world, start=[2.0, 1.5, 0.0], line_sensors=sensors).status()
+  assert status["world"]["line"] == [[1.0, 1.5], [3.0, 1.5]] and status["line_sensors"][0]["left_m"] == 0.025
+
+
+def test_line_config_mistakes_are_explained() -> None:
+  with pytest.raises(ValueError, match="line_sensors need a world with a line"):
+    SkidSteerSim(world={"width_m": 4, "height_m": 3}, line_sensors=[{"name": "left"}])
+  with pytest.raises(ValueError, match="at least two"):
+    SkidSteerSim(world={"line": [[1, 1]]})
+  with pytest.raises(ValueError, match="line_width_m"):
+    SkidSteerSim(world={"line": [[1, 1], [2, 1]], "line_width_m": 0})

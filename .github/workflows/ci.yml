@@ -94,6 +94,14 @@ jobs:
           python -c "import importlib.util as u, sys; leaked = [m for m in ('zmq', 'capnp') if u.find_spec(m)]; sys.exit(f'installed without an extra: {leaked}' if leaked else 0)"
       - name: Run tests
         run: pytest -q
+      - name: Every project template can be created, validated, tested, and simulated
+        run: |
+          for template in $(python -c "from robot_core.scaffold import TEMPLATES; print(*TEMPLATES)"); do
+            echo "::group::$template"
+            nervlynx new "ci-$template" --template "$template" --dir "$RUNNER_TEMP"
+            (cd "$RUNNER_TEMP/ci-$template" && nervlynx validate && nervlynx test && nervlynx sim --fast --duration-s 60 --strict --quiet)
+            echo "::endgroup::"
+          done
       - name: Live rover simulation
         run: robot-core run-live examples/live/rover_sim.yaml --sim-time --duration-s 10 --run-dir logs/live/minimal --strict --quiet
 

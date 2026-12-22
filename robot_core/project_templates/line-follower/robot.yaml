@@ -34,19 +34,19 @@ nodes:
       right:
         - {name: right, in1: 20, in2: 21, en: 13}
 
-  # Real IR sensors on the robot (TCRT5000 or similar, LOW = on line)
-  # Three sensors: left (GPIO17), centre (GPIO27), right (GPIO22)
+  # Real IR sensors on the robot (TCRT5000 modules or similar), side by side at the front.
+  # Most modules output HIGH over a dark line; add `invert: true` to one that outputs LOW.
   - name: ir_sensors
     plugin: ir_line_sensors
     only: robot
     rate_hz: 50
     params:
       sensors:
-        - {name: left,   pin: 17, invert: true}
-        - {name: centre, pin: 27, invert: true}
-        - {name: right,  pin: 22, invert: true}
+        - {name: left, pin: 17}
+        - {name: centre, pin: 27}
+        - {name: right, pin: 22}
 
-  # Simulated line, robot, and IR sensors — only in `nervlynx sim`
+  # Simulated line, robot, and IR sensors, only in `nervlynx sim`.
   - name: sim
     plugin: skid_steer_sim
     only: sim
@@ -54,22 +54,37 @@ nodes:
     params:
       world:
         width_m: 3.0
-        height_m: 3.0
-        # Line is defined as a list of waypoints; the sim draws it and publishes
-        # ir.left, ir.centre, ir.right as the robot crosses it.
+        height_m: 2.4
+        # The line runs through these points; ending where it starts makes it a loop.
         line:
-          - [0.3, 0.5]
-          - [0.8, 0.5]
-          - [1.2, 1.0]
-          - [1.6, 1.5]
-          - [2.0, 1.5]
-          - [2.4, 1.0]
-          - [2.7, 0.5]
+          - [0.8, 0.4]
+          - [1.5, 0.4]
+          - [2.1, 0.45]
+          - [2.4, 0.6]
+          - [2.55, 0.85]
+          - [2.5, 1.15]
+          - [2.3, 1.35]
+          - [2.0, 1.45]
+          - [1.75, 1.6]
+          - [1.55, 1.8]
+          - [1.25, 1.95]
+          - [0.9, 1.95]
+          - [0.6, 1.8]
+          - [0.42, 1.5]
+          - [0.38, 1.1]
+          - [0.42, 0.7]
+          - [0.57, 0.48]
+          - [0.8, 0.4]
         line_width_m: 0.03
-        sensor_spacing_m: 0.025   # gap between adjacent IR sensors
-      start: [0.3, 0.5, 0.0]
-      range_sensors: []           # no ultrasonic needed for line following
+      start: [0.8, 0.4, 0.0]
+      line_sensors:
+        # left_m: how far left of the robot's middle (negative: right).
+        - {name: left, left_m: 0.025}
+        - {name: centre, left_m: 0.0}
+        - {name: right, left_m: -0.025}
 
 test:
-  duration_s: 20
+  duration_s: 60
   max_collisions: 0
+  min_distance_m: 3.0
+  max_node_errors: 0

@@ -71,7 +71,7 @@ nodes:
 - `only: sim` / `only: robot` on a node limits where it runs. The simulated room,
   robot, and sensors (`skid_steer_sim`) are `only: sim`; real sensors are `only: robot`.
 - Built-in nodes include `skid_steer_drive` (L298N, TB6612, BTS7960), `skid_steer_sim`,
-  `hcsr04_range`, `vl53l0x_range`, `mpu6050_imu`, `bno055_imu`, `wheel_encoder`,
+  `hcsr04_range`, `vl53l0x_range`, `ir_line_sensors`, `mpu6050_imu`, `bno055_imu`, `wheel_encoder`,
   `wheel_odometry`, `camera`, `detector`, `lidar`, `gps_nmea`, `pca9685_servos`,
   `esp32_link`, `heartbeat`, `skills`, `agent`, `voice`, and `ros2_bridge`.
 - Pins are BCM numbers. Keep `max_speed` low and `deadman_s` short on a new robot.

@@ -168,70 +168,50 @@ def test_robot(
 
   Exits 0 on PASS, 1 on FAIL, 2 on config errors.
   """
-  import yaml
+  import json
+  import time
 
+  from robot_core.live_config import validate_live_config
+  from robot_core.project import load_project
   from robot_core.session import SessionOptions, run_session
 
   _require_config(config)
   try:
-    raw = yaml.safe_load(config.read_text(encoding="utf-8")) or {}
-  except (OSError, yaml.YAMLError) as exc:
-    typer.echo(f"{config}: cannot read: {exc}")
+    cfg, registry, problems = load_project(config)
+  except Exception as exc:  # noqa: BLE001 - report any load failure the same way
+    typer.echo(f"{config}: can't be read: {exc}")
+    raise typer.Exit(code=2)
+  issues = problems + validate_live_config(cfg, registry, backend_override="mock", mode="sim")
+  if issues:
+    for issue in issues:
+      typer.echo(f"{config}: config_error: {issue}")
     raise typer.Exit(code=2)
 
-  test_cfg: dict = raw.get("test") or {}
-  run_secs = float(test_cfg.get("duration_s", duration_s))
-  max_collisions: int | None = test_cfg.get("max_collisions")
-  min_distance_m: float | None = test_cfg.get("min_distance_m")
-  max_node_errors: int | None = test_cfg.get("max_node_errors")
+  limits: dict = cfg.get("test") or {}
+  run_secs = float(limits.get("duration_s", duration_s))
+  run_dir = Path("logs/live") / f"{cfg.get('name', 'live')}-test-{time.strftime('%Y%m%d-%H%M%S')}"
+  opts = SessionOptions(mode="sim", duration_s=run_secs, sim_time=True, no_server=True, run_dir=run_dir, quiet=True)
+  rc = run_session(config, opts, (lambda _: None) if quiet else typer.echo)
 
-  import io
-
-  buf = io.StringIO()
-
-  def _echo(msg: str) -> None:
-    buf.write(msg + "\n")
-    if not quiet:
-      typer.echo(msg)
-
-  opts = SessionOptions(
-    mode="sim",
-    duration_s=run_secs,
-    sim_time=True,
-    no_server=True,
-    allow_control=False,
-    strict=False,
-    quiet=True,
-    fail_on_collision=False,
-  )
-  rc = run_session(config, opts, _echo)
-
-  output = buf.getvalue()
   failures: list[str] = []
-
-  if rc not in (0, 2):
+  if rc != 0:
     failures.append(f"sim exited with code {rc}")
-
-  if max_collisions is not None:
-    import re as _re
-    m = _re.search(r"collisions[:\s]+(\d+)", output, _re.IGNORECASE)
-    actual = int(m.group(1)) if m else 0
-    if actual > max_collisions:
-      failures.append(f"collisions {actual} > max_collisions {max_collisions}")
-
-  if min_distance_m is not None:
-    import re as _re
-    m = _re.search(r"distance[_\s]*m[:\s]+([\d.]+)", output, _re.IGNORECASE)
-    actual_d = float(m.group(1)) if m else 0.0
-    if actual_d < min_distance_m:
-      failures.append(f"distance {actual_d:.2f} m < min_distance_m {min_distance_m}")
-
-  if max_node_errors is not None:
-    import re as _re
-    m = _re.search(r"node_error[s]?[:\s]+(\d+)", output, _re.IGNORECASE)
-    actual_e = int(m.group(1)) if m else 0
-    if actual_e > max_node_errors:
-      failures.append(f"node_errors {actual_e} > max_node_errors {max_node_errors}")
+  else:
+    nodes = json.loads((run_dir / "report.json").read_text(encoding="utf-8"))["nodes"]
+    sims = [n["status"] for n in nodes.values() if "collisions" in (n.get("status") or {})]
+    needs_world = [key for key in ("max_collisions", "min_distance_m") if key in limits]
+    if needs_world and not sims:
+      failures.append(f"{' and '.join(needs_world)} cannot be checked: no skid_steer_sim node with a world")
+    elif needs_world:
+      collisions = sum(int(s["collisions"]) for s in sims)
+      if "max_collisions" in limits and collisions > limits["max_collisions"]:
+        failures.append(f"collisions {collisions} > max_collisions {limits['max_collisions']}")
+      distance = min(float(s["distance_m"]) for s in sims)
+      if "min_distance_m" in limits and distance < limits["min_distance_m"]:
+        failures.append(f"distance {distance:.2f} m < min_distance_m {limits['min_distance_m']}")
+    errors = sum(int(n["errors"]) for n in nodes.values())
+    if "max_node_errors" in limits and errors > limits["max_node_errors"]:
+      failures.append(f"node errors {errors} > max_node_errors {limits['max_node_errors']}")
 
   if failures:
     typer.echo(f"\nFAIL  {config}")

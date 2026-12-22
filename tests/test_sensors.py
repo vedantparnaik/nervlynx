@@ -9,7 +9,7 @@ from robot_core.live import LiveRuntime
 from robot_core.live_config import build_live_runtime, validate_live_config
 from robot_core.project import build_registry
 from robot_core.runtime import SimulatedClock
-from robot_core.sensors import GRAVITY_MPS2, HCSR04Range, MPU6050Imu
+from robot_core.sensors import GRAVITY_MPS2, HCSR04Range, IRLineSensors, MPU6050Imu
 
 
 def run_node(node, seconds: float = 0.2) -> tuple[LiveRuntime, list]:
@@ -85,6 +85,54 @@ def test_hcsr04_rejects_backends_and_pins_it_cannot_use() -> None:
     HCSR04Range(trigger=23, echo=23)
   with pytest.raises(ValueError, match="BCM pin"):
     HCSR04Range(trigger=40, echo=24)
+
+
+def test_ir_line_sensors_read_each_pin_and_honour_invert(monkeypatch) -> None:
+  created: dict = {}
+
+  class FakeInput:
+    levels = {17: True, 27: True, 22: False}
+
+    def __init__(self, pin, *, pull_up, active_state):
+      assert pull_up is None
+      self.pin, self.active_state, self.closed = pin, active_state, False
+      created[pin] = self
+
+    @property
+    def is_active(self):
+      return self.levels[self.pin] == self.active_state
+
+    def close(self):
+      self.closed = True
+
+  monkeypatch.setitem(sys.modules, "gpiozero", types.SimpleNamespace(DigitalInputDevice=FakeInput))
+  node = IRLineSensors(
+    sensors=[{"name": "left", "pin": 17}, {"name": "centre", "pin": 27, "invert": True}, {"name": "right", "pin": 22, "invert": True}],
+    backend="gpiozero",
+  )
+  _, seen = run_node(node)
+  assert {m.envelope.topic: m.payload for m in seen[-3:]} == {
+    "ir.left": {"on_line": True},
+    "ir.centre": {"on_line": False},
+    "ir.right": {"on_line": True},
+  }
+  assert node.gpio_pins() == {17: "left", 27: "centre", 22: "right"}
+  assert all(device.closed for device in created.values())
+
+
+def test_ir_line_sensors_mock_sees_no_line_and_bad_config_is_explained() -> None:
+  _, seen = run_node(IRLineSensors(sensors=[{"name": "left", "pin": 17}]))
+  assert seen[-1].envelope.topic == "ir.left" and seen[-1].payload == {"on_line": False}
+  for sensors, message in (
+    ([], "non-empty list"),
+    ([{"name": "a", "pin": 40}], "BCM pin"),
+    ([{"name": "a", "pin": 1}, {"name": "a", "pin": 2}], "names must be unique"),
+    ([{"name": "a", "pin": 1}, {"name": "b", "pin": 1}], "different pins"),
+    ([{"name": "a", "pin": 1, "invrt": True}], "unknown fields invrt"),
+    ([{"name": "a", "pin": 1, "invert": "yes"}], "invert must be true or false"),
+  ):
+    with pytest.raises(ValueError, match=message):
+      IRLineSensors(sensors=sensors)
 
 
 class FakeSMBus:

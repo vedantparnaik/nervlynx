@@ -493,6 +493,10 @@ function drawWorld(nodes) {
   const X = x => x * k, Y = y => (w.height_m - y) * k;
   g.clearRect(0, 0, c.width, c.height);
   g.strokeStyle = '#8b949e'; g.lineWidth = 2; g.strokeRect(0, 0, X(w.width_m), w.height_m * k);
+  if (w.line) {
+    g.strokeStyle = '#c9d1d9'; g.lineWidth = Math.max(w.line_width_m * k, 2); g.lineJoin = 'round'; g.beginPath();
+    w.line.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.stroke();
+  }
   g.fillStyle = '#3a4250';
   for (const o of w.obstacles) {
     g.beginPath();
@@ -538,6 +542,10 @@ function drawWorld(nodes) {
   g.beginPath(); g.arc(X(sim.x_m), Y(sim.y_m), r * k, 0, 2 * Math.PI); g.fill();
   g.strokeStyle = '#0e1116'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(sim.x_m), Y(sim.y_m));
   g.lineTo(X(sim.x_m + r * Math.cos(h)), Y(sim.y_m + r * Math.sin(h))); g.stroke();
+  for (const s of sim.line_sensors || []) {
+    const x = sim.x_m + s.forward_m * Math.cos(h) - s.left_m * Math.sin(h), y = sim.y_m + s.forward_m * Math.sin(h) + s.left_m * Math.cos(h);
+    g.fillStyle = s.on_line ? '#f85149' : '#1f6feb'; g.beginPath(); g.arc(X(x), Y(y), 3, 0, 2 * Math.PI); g.fill();
+  }
   $('worldinfo').textContent = 'collisions ' + sim.collisions + (sim.bumped ? ' (touching ' + sim.bumped + ')' : '') +
     ' \u00b7 driven ' + num(sim.distance_m, 2) + ' m \u00b7 speed ' + num(sim.speed_mps, 2) + ' m/s';
 }

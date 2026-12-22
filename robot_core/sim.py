@@ -49,6 +49,13 @@ def _numbers(raw: Any, count: int, label: str) -> list[float]:
   return [float(v) for v in raw]
 
 
+def _segment_distance(x: float, y: float, a: tuple[float, float], b: tuple[float, float]) -> float:
+  dx, dy = b[0] - a[0], b[1] - a[1]
+  length_sq = dx * dx + dy * dy
+  f = min(max(((x - a[0]) * dx + (y - a[1]) * dy) / length_sq, 0.0), 1.0) if length_sq > 0 else 0.0
+  return math.hypot(x - a[0] - dx * f, y - a[1] - dy * f)
+
+
 def _ray_walls(ox: float, oy: float, dx: float, dy: float, width: float, height: float) -> float:
   hits = []
   if dx > _EPS:
@@ -165,16 +172,28 @@ class SimWorld:
 
   Obstacles are `{circle: [x, y, r]}` or `{box: [x_min, y_min, x_max, y_max]}`, in metres.
   Targets (`{label: person, path: [[x, y], ...], speed_mps: 0.3}`) move along their path,
-  block the robot and its sensors, and are what simulated cameras detect.
+  block the robot and its sensors, and are what simulated cameras detect. `line` is a dark
+  line painted on the floor through a list of points, `line_width_m` wide, which only
+  `line_sensors` see; repeat the first point at the end to close it into a loop.
   """
 
-  def __init__(self, width_m: float, height_m: float, obstacles: Iterable[_Circle | _Box] = (), targets: Iterable[SimTarget] = ()) -> None:
+  def __init__(
+    self,
+    width_m: float,
+    height_m: float,
+    obstacles: Iterable[_Circle | _Box] = (),
+    targets: Iterable[SimTarget] = (),
+    line: Iterable[tuple[float, float]] = (),
+    line_width_m: float = 0.03,
+  ) -> None:
     if width_m <= 0 or height_m <= 0:
       raise ValueError("world width_m and height_m must be > 0")
     self.width_m = float(width_m)
     self.height_m = float(height_m)
     self.obstacles = tuple(obstacles)
     self.targets = list(targets)
+    self.line = tuple(line)
+    self.line_width_m = float(line_width_m)
 
   def _target_circles(self, ignore: SimTarget | None = None) -> list[_Circle]:
     return [_Circle(*t.position, t.radius_m) for t in self.targets if t is not ignore]
@@ -187,7 +206,7 @@ class SimWorld:
   def from_dict(cls, raw: Any) -> SimWorld:
     if not isinstance(raw, dict):
       raise ValueError("world must be a mapping")
-    unknown = sorted(set(raw) - {"width_m", "height_m", "obstacles", "targets"})
+    unknown = sorted(set(raw) - {"width_m", "height_m", "obstacles", "targets", "line", "line_width_m"})
     if unknown:
       raise ValueError(f"unknown world fields: {', '.join(unknown)}")
     targets = [SimTarget.parse(item, idx) for idx, item in enumerate(raw.get("targets") or [])]
@@ -210,7 +229,19 @@ class SimWorld:
     height = raw.get("height_m", 3.0)
     if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (width, height)):
       raise ValueError("world width_m and height_m must be numbers")
-    return cls(width, height, obstacles, targets)
+    line: list[tuple[float, float]] = []
+    if raw.get("line") is not None:
+      if not isinstance(raw["line"], list) or len(raw["line"]) < 2:
+        raise ValueError("world.line must be a list of at least two [x, y] points")
+      line = [tuple(_numbers(point, 2, f"world.line[{i}]")) for i, point in enumerate(raw["line"])]  # type: ignore[misc]
+    line_width = raw.get("line_width_m", 0.03)
+    if not isinstance(line_width, (int, float)) or isinstance(line_width, bool) or line_width <= 0:
+      raise ValueError("world.line_width_m must be a number > 0")
+    return cls(width, height, obstacles, targets, line, line_width)
+
+  def on_line(self, x: float, y: float) -> bool:
+    """Whether the floor at (x, y) is part of the line."""
+    return any(_segment_distance(x, y, a, b) <= self.line_width_m / 2 for a, b in zip(self.line, self.line[1:]))
 
   def ray(self, x: float, y: float, heading_rad: float, max_range_m: float, *, ignore: SimTarget | None = None) -> float:
     """Distance from (x, y) along heading to the first wall, obstacle, or target, capped at max_range_m."""
@@ -253,6 +284,9 @@ class SimWorld:
       out["targets"] = [
         {"label": t.label, "x_m": round(t.position[0], 3), "y_m": round(t.position[1], 3), "radius_m": t.radius_m} for t in self.targets
       ]
+    if self.line:
+      out["line"] = [list(point) for point in self.line]
+      out["line_width_m"] = self.line_width_m
     return out
 
 
@@ -299,6 +333,31 @@ class RangeSensorSpec:
       return [self.angle_rad]
     half = self.beam_rad / 2
     return [self.angle_rad - half + self.beam_rad * i / (_BEAM_RAYS - 1) for i in range(_BEAM_RAYS)]
+
+
+@dataclass(frozen=True)
+class LineSensorSpec:
+  """A simulated IR reflection sensor looking straight down, `forward_m` ahead of the
+  robot's centre and `left_m` to its left (negative: to its right)."""
+
+  name: str
+  forward_m: float
+  left_m: float
+  topic: str
+
+  @classmethod
+  def parse(cls, raw: Any, idx: int, default_forward_m: float) -> LineSensorSpec:
+    where = f"line_sensors[{idx}]"
+    if not isinstance(raw, dict):
+      raise ValueError(f"{where} must be a mapping, e.g. {{name: left, left_m: 0.025}}")
+    unknown = sorted(set(raw) - {"name", "forward_m", "left_m", "topic"})
+    if unknown:
+      raise ValueError(f"{where}: unknown fields {', '.join(unknown)}")
+    name = raw.get("name")
+    if not isinstance(name, str) or not name.strip():
+      raise ValueError(f"{where}.name must be a non-empty string")
+    forward, left = _numbers([raw.get("forward_m", default_forward_m), raw.get("left_m", 0.0)], 2, f"{where} [forward_m, left_m]")
+    return cls(name, forward, left, str(raw.get("topic", f"ir.{name}")))
 
 
 class ScriptedDriveSource(LiveNode):
@@ -381,6 +440,8 @@ class SkidSteerSim(LiveNode):
   heading_deg], default the arena centre facing +x), is stopped by walls and obstacles
   (each new contact counts as a collision), and `range_sensors` publish
   {"distance_m", "max_range_m", "hit"} on `range.<name>` every `range_every_n_ticks`.
+  `line_sensors` publish {"on_line"} on `ir.<name>` for the world's `line`, like the
+  `ir_line_sensors` node, every `line_every_n_ticks`.
   `lidar` publishes 360-degree scans in the `lidar` node's format, and `cameras` publish
   what a camera would see of the world's targets in the `detector` node's format. Targets
   wait rather than walk into the robot.
@@ -403,6 +464,8 @@ class SkidSteerSim(LiveNode):
     start: list[float] | None = None,
     range_sensors: list[dict[str, Any]] | None = None,
     range_every_n_ticks: int = 2,
+    line_sensors: list[dict[str, Any]] | None = None,
+    line_every_n_ticks: int = 1,
     lidar: dict[str, Any] | None = None,
     cameras: list[dict[str, Any]] | None = None,
     seed: int = 0,
@@ -423,6 +486,11 @@ class SkidSteerSim(LiveNode):
       raise ValueError("range_sensors need a world to see")
     if len({s.name for s in self.sensors}) != len(self.sensors):
       raise ValueError("range_sensors names must be unique")
+    self.line_sensors = [LineSensorSpec.parse(raw, idx, robot_radius_m) for idx, raw in enumerate(line_sensors or [])]
+    if self.line_sensors and (self.world is None or not self.world.line):
+      raise ValueError("line_sensors need a world with a line to see")
+    if len({s.name for s in self.line_sensors}) != len(self.line_sensors):
+      raise ValueError("line_sensors names must be unique")
     self.lidar = self._parse_lidar(lidar)
     self.cameras = [self._parse_camera(raw, idx) for idx, raw in enumerate(cameras or [])]
     if len({c["name"] for c in self.cameras}) != len(self.cameras):
@@ -440,6 +508,7 @@ class SkidSteerSim(LiveNode):
     self._pending_duty: deque[tuple[int, tuple[float, float]]] = deque()
     self.odom_every_n_ticks = max(1, int(odom_every_n_ticks))
     self.range_every_n_ticks = max(1, int(range_every_n_ticks))
+    self.line_every_n_ticks = max(1, int(line_every_n_ticks))
     self.robot_radius_m = float(robot_radius_m)
     self.duty = (0.0, 0.0)
     self.wheel_speed = [0.0, 0.0]
@@ -459,6 +528,7 @@ class SkidSteerSim(LiveNode):
     self.collisions = 0
     self.bumped: str | None = None
     self.ranges: dict[str, float] = {}
+    self.on_line: dict[str, bool] = {}
     self._rng = random.Random(seed)
     self._free_m = 0.0
     self._collisions: Any = None
@@ -685,6 +755,8 @@ class SkidSteerSim(LiveNode):
     out: list[Output] = []
     if self.sensors and self._ticks % self.range_every_n_ticks == 0:
       out.extend(self._read_ranges())
+    if self.line_sensors and self._ticks % self.line_every_n_ticks == 0:
+      out.extend(self._read_line())
     if self.lidar is not None and self._ticks % self.lidar["every_n_ticks"] == 0:
       out.append(self._scan())
     for spec in self.cameras:
@@ -714,6 +786,15 @@ class SkidSteerSim(LiveNode):
         )
       )
     return readings
+
+  def _line_sensor_at(self, sensor: LineSensorSpec) -> tuple[float, float]:
+    c, s = math.cos(self.heading_rad), math.sin(self.heading_rad)
+    return self.x_m + sensor.forward_m * c - sensor.left_m * s, self.y_m + sensor.forward_m * s + sensor.left_m * c
+
+  def _read_line(self) -> list[Output]:
+    assert self.world is not None
+    self.on_line = {s.name: self.world.on_line(*self._line_sensor_at(s)) for s in self.line_sensors}
+    return [(s.topic, "LineSensor", {"on_line": self.on_line[s.name]}) for s in self.line_sensors]
 
   def body_velocity(self) -> tuple[float, float]:
     v_left, v_right = self.wheel_speed
@@ -751,6 +832,10 @@ class SkidSteerSim(LiveNode):
           "world": self.world.to_dict(),
         }
       )
+      if self.line_sensors:
+        status["line_sensors"] = [
+          {"name": s.name, "forward_m": s.forward_m, "left_m": s.left_m, "on_line": self.on_line.get(s.name, False)} for s in self.line_sensors
+        ]
       if self.lidar is not None:
         status["lidar"] = {"topic": self.lidar["topic"], "range_max_m": self.lidar["range_max_m"]}
       if self.cameras:

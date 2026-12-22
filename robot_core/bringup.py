@@ -35,6 +35,7 @@ HARDWARE_PLUGINS = {
   "hcsr04_range",
   "mpu6050_imu",
   "vl53l0x_range",
+  "ir_line_sensors",
   "bno055_imu",
   "wheel_encoder",
   "camera",
@@ -45,7 +46,7 @@ HARDWARE_PLUGINS = {
   "wheel_odometry",
   "heartbeat",
 }
-SENSORS = {"hcsr04_range", "vl53l0x_range", "mpu6050_imu", "bno055_imu", "wheel_encoder", "gps_nmea", "lidar", "camera", "esp32_link"}
+SENSORS = {"hcsr04_range", "vl53l0x_range", "ir_line_sensors", "mpu6050_imu", "bno055_imu", "wheel_encoder", "gps_nmea", "lidar", "camera", "esp32_link"}
 GRAVITY = 9.80665
 
 
@@ -123,6 +124,12 @@ def check_listen(name: str, plugin: str, seen: _Seen, status: dict[str, Any], li
     if max_range and lo >= max_range - 1e-6:
       return r(WARN, f"{rate:.0f} Hz, always at max range ({max_range:g} m)", "put something 30 cm in front of it: if it still reads max range, the echo or bus is not wired")
     return r(PASS, f"{rate:.0f} Hz, {lo:.3f}..{hi:.3f} m")
+  if plugin == "ir_line_sensors":
+    on_line = status.get("on_line") or {}
+    summary = ", ".join(f"{sensor} {'on the line' if on else 'off the line'}" for sensor, on in on_line.items())
+    if on_line and all(on_line.values()):
+      return r(WARN, summary, "if the sensors are over bare floor, their outputs are the other way round: flip invert in robot.yaml")
+    return r(PASS, summary)
   if plugin in ("mpu6050_imu", "bno055_imu"):
     accels = [p["accel_mps2"] for p in seen.payloads if isinstance(p.get("accel_mps2"), list) and len(p["accel_mps2"]) == 3]
     gyros = [p["gyro_dps"] for p in seen.payloads if isinstance(p.get("gyro_dps"), list) and len(p["gyro_dps"]) == 3]

@@ -105,3 +105,11 @@ def test_a_config_without_hardware_is_explained(tmp_path: Path) -> None:
   lines: list[str] = []
   code, _ = bringup_project(config, BringupOptions(run_dir=tmp_path / "out"), lines.append)
   assert code == 1 and "no hardware nodes" in lines[-1]
+
+
+def test_line_sensors_that_all_see_a_line_suggest_invert() -> None:
+  seen = _Seen(count=30, payloads=[{"on_line": True}])
+  stuck = check_listen("ir", "ir_line_sensors", seen, {"on_line": {"left": True, "right": True}}, 1.0)
+  assert stuck.status == WARN and "flip invert" in stuck.fix
+  fine = check_listen("ir", "ir_line_sensors", seen, {"on_line": {"left": False, "right": True}}, 1.0)
+  assert fine.status == PASS and fine.summary == "left off the line, right on the line"

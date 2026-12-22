@@ -509,7 +509,7 @@ def identify_project(config: Any, opts: IdentifyOptions, echo: Any) -> tuple[int
   for n in kept:
     if n.get("plugin") == "skid_steer_sim":
       # Odometry at the full tick rate gives the step responses their detail.
-      params = {k: v for k, v in (n.get("params") or {}).items() if k not in ("range_sensors", "lidar", "cameras")}
+      params = {k: v for k, v in (n.get("params") or {}).items() if k not in ("range_sensors", "line_sensors", "lidar", "cameras")}
       params["odom_every_n_ticks"] = 1
       n["params"] = params
   cfg = {k: v for k, v in cfg.items() if k not in ("devices", "mesh")}
