@@ -1,22 +1,25 @@
 # NervLynx and ROS 2 on the same small job
 
-One small rover workload, written three times (NervLynx, `rclpy`, `rclcpp`) and run on the
-same machine. **These are not Raspberry Pi numbers.** They come from an x86 cloud VM; a Pi
-is slower, and the gaps may differ there.
+One small rover workload, written three times (NervLynx, `rclpy`, `rclcpp`) and run on two
+machines: an ARM server and an x86 server. **Neither is a Raspberry Pi.** A Pi is slower,
+and the gaps may differ there.
 
 ## In short
 
-- **Against ROS 2 in Python**, with every node in one process and default settings, NervLynx
-  used about 40% less memory and a third of the CPU, and its commands reached the motors
-  about 5 times sooner. Two ROS 2 options narrow that: the experimental `EventsExecutor`
-  cuts `rclpy`'s CPU to 8.0% (NervLynx: 6.8%), and Cyclone DDS its memory to 52 MB
-  (NervLynx: 39 MB).
-- **Against ROS 2 in C++, ROS 2 wins.** Composed `rclcpp` used less than half the CPU and
-  slightly less memory (about half as much with Cyclone DDS), with latency several times lower.
-- **With one process per node**, NervLynx's mesh uses 14 to 27% less memory than `rclpy` and
-  about the same CPU, and `rclcpp` beats both clearly.
-- **NervLynx is the smaller install**: 22 MB on top of Python, against 398 MB for a minimal
-  ROS 2 from RoboStack.
+These compare plain `nervlynx run` with ROS 2 on its default settings, every node in one process.
+
+- **Against ROS 2 in Python**, NervLynx used much less memory (32 against 67 MB on ARM, 39
+  against 68 MB on x86) and CPU (about a tenth on ARM, a third on x86), and its commands
+  reached the motors 5 to 18 times sooner. The experimental `EventsExecutor` narrows the CPU
+  gap a lot (ARM: 3.2% against NervLynx's 1.7%; x86: 8.0% against 6.8%), and Cyclone DDS
+  narrows the memory gap (52 MB on both).
+- **Against ROS 2 in C++, ROS 2 wins.** Composed `rclcpp` used about half the CPU or less,
+  with latency several times lower. Memory was about level, and with Cyclone DDS `rclcpp`
+  used about half as much.
+- **With one process per node**, NervLynx's mesh uses 14 to 37% less memory than `rclpy`, and
+  `rclcpp` beats both clearly.
+- **NervLynx is the smaller install**: 22 to 26 MB, against about 310 MB for a minimal ROS 2
+  from the official packages.
 - At the normal rates every variant kept up: at least 98.7% of commands arrived in every run,
   with a median latency under 2 ms.
 
@@ -27,10 +30,57 @@ the nearest obstacle ahead, a controller that answers every IMU reading with a d
 command, and a motor sink that records how old each message is when it arrives. That is
 220 messages a second.
 
-## Results
+## Results on ARM
 
-NervLynx 0.2.0 (commit `cdbe47f`) and ROS 2 Jazzy (`rclpy` 7.1.13, `rclcpp` 28.1.23), both on Python 3.14, on a 4-core Intel Xeon VM at 2.1 GHz.
-Each figure is the median of 5 runs of 10 s, after 3 s of start-up. ROS 2 uses its default
+NervLynx 0.2.0 (commit `e30c74f`) and the official ROS 2 Jazzy packages (`rclpy` 7.1.13, `rclcpp` 28.1.23), on
+Python 3.12, on a GitHub-hosted runner: 4 cores of an Arm Neoverse-N2, a server chip much
+faster than a Pi's. Each figure is the median of 5 runs of 10 s, after 3 s of start-up. ROS 2
+uses its default middleware (Fast DDS) unless the row says otherwise.
+
+The runner is a virtual machine on shared hardware, so other tenants can add noise. The runs
+agreed closely: in the one-process rows CPU stayed within 15% of the median.
+
+### Every node in one process
+
+| Variant | Processes | Memory (PSS) | CPU, one core | IMU to motor p50 / p99 | Scan to motor p50 / p99 | Commands delivered |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NervLynx, as shipped (dashboard + trace recording) | 1 | 32 MB | 1.7% | 0.05 / 0.10 ms | 0.25 / 0.28 ms | 100% |
+| NervLynx, no dashboard or recording | 1 | 32 MB | 0.7% | 0.02 / 0.05 ms | 0.03 / 0.05 ms | 100% |
+| ROS 2 Python (rclpy) | 1 | 67 MB | 18.3% | 0.96 / 1.03 ms | 1.00 / 1.04 ms | 100% |
+| ROS 2 Python (rclpy), experimental EventsExecutor | 1 | 67 MB | 3.2% | 0.24 / 0.29 ms | 0.24 / 0.29 ms | 100% |
+| ROS 2 C++ (rclcpp), composed | 1 | 32 MB | 0.8% | 0.01 / 0.02 ms | 0.01 / 0.02 ms | 100% |
+| ROS 2 Python (rclpy), Cyclone DDS | 1 | 52 MB | 19.1% | 1.00 / 1.07 ms | 0.97 / 1.02 ms | 100% |
+| ROS 2 C++ (rclcpp), composed, Cyclone DDS | 1 | 16 MB | 0.5% | 0.01 / 0.02 ms | 0.01 / 0.02 ms | 100% |
+
+### One process per node
+
+| Variant | Processes | Memory (PSS) | CPU, one core | IMU to motor p50 / p99 | Scan to motor p50 / p99 | Commands delivered |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NervLynx over its UDP mesh | 5 | 126 MB | 10.9% | 0.39 / 0.53 ms | 0.77 / 0.96 ms | 100% |
+| ROS 2 Python (rclpy) | 5 | 201 MB | 15.2% | 0.57 / 0.69 ms | 0.76 / 1.04 ms | 100% |
+| ROS 2 C++ (rclcpp) | 5 | 60 MB | 3.3% | 0.16 / 0.25 ms | 0.28 / 0.36 ms | 100% |
+| ROS 2 Python (rclpy), Cyclone DDS | 5 | 171 MB | 15.6% | 0.55 / 0.66 ms | 0.75 / 1.03 ms | 100% |
+| ROS 2 C++ (rclcpp), Cyclone DDS | 5 | 29 MB | 2.6% | 0.15 / 0.22 ms | 0.25 / 0.36 ms | 100% |
+
+### Ten times the rates (1000 Hz IMU, 100 Hz LiDAR)
+
+Median of 3 runs. `rclpy`'s default executor had used up a full core here.
+
+| Variant | Processes | Memory (PSS) | CPU, one core | IMU to motor p50 / p99 | Scan to motor p50 / p99 | Commands delivered |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NervLynx, as shipped (dashboard + trace recording) | 1 | 34 MB | 13.1% | 0.05 / 0.07 ms | 0.25 / 0.28 ms | 100% |
+| NervLynx, no dashboard or recording | 1 | 34 MB | 5.2% | 0.02 / 0.03 ms | 0.03 / 0.04 ms | 100% |
+| ROS 2 Python (rclpy) | 1 | 67 MB | 100.0% | 0.91 / 1.12 ms | 1.30 / 1.37 ms | 100% |
+| ROS 2 Python (rclpy), experimental EventsExecutor | 1 | 67 MB | 26.0% | 0.20 / 0.24 ms | 0.21 / 0.28 ms | 100% |
+| ROS 2 C++ (rclcpp), composed | 1 | 33 MB | 7.2% | 0.01 / 0.01 ms | 0.01 / 0.01 ms | 100% |
+| NervLynx over its UDP mesh | 5 | 131 MB | 94.8% | 0.37 / 0.71 ms | 0.75 / 1.02 ms | 100% |
+| ROS 2 Python (rclpy) | 5 | 201 MB | 139.8% | 0.52 / 0.85 ms | 0.72 / 1.22 ms | 100% |
+| ROS 2 C++ (rclcpp) | 5 | 61 MB | 27.4% | 0.15 / 0.23 ms | 0.21 / 0.33 ms | 100% |
+
+## Results on x86
+
+NervLynx 0.2.0 (commit `cdbe47f`) and ROS 2 Jazzy (`rclpy` 7.1.13, `rclcpp` 28.1.23), both
+on Python 3.14, on a 4-core Intel Xeon VM at 2.1 GHz. Each figure is the median of 5 runs of 10 s, after 3 s of start-up. ROS 2 uses its default
 middleware (Fast DDS) unless the row says otherwise.
 
 ### Every node in one process
@@ -72,18 +122,21 @@ Median of 3 runs.
 
 Every run is in [`results/`](results/).
 
-### Install size
+## Install size
 
-| Environment | On disk | Added to Python | Download added |
-| --- | ---: | ---: | ---: |
-| Python 3.14 and pip | 182 MB | | |
-| + NervLynx | 204 MB | 22 MB | 6 MB |
-| ROS 2, only what this job needs (`rclpy`, `rclcpp`, two message packages) | 580 MB | 398 MB | 100 MB |
-| ROS 2 `ros-core` | 626 MB | 444 MB | 111 MB |
+| | Added on disk | Download |
+| --- | ---: | ---: |
+| NervLynx, ARM | 26 MB | |
+| ROS 2, only what this job needs, ARM, official apt packages | 309 MB | 66 MB |
+| ROS 2 `ros-core`, ARM, official apt packages | 346 MB | 72 MB |
+| NervLynx, x86 | 22 MB | 6 MB |
+| ROS 2, only what this job needs, x86, RoboStack (conda) packages | 398 MB | 100 MB |
+| ROS 2 `ros-core`, x86, RoboStack (conda) packages | 444 MB | 111 MB |
 
-These are RoboStack (conda) packages. They bring in build tools and NumPy's math libraries,
-so a trimmed ROS 2 image can be smaller. The official apt packages and Docker images were
-not measured, because the test machine could not download them.
+All of it is on top of Python itself. "Only what this job needs" is `rclpy`, `rclcpp`, two
+message packages, and Fast DDS. The apt figures are what apt reports on a clean Ubuntu 24.04
+with Python and without recommended packages. Both kinds of package bring in build tools, so
+a trimmed ROS 2 image can be smaller.
 
 ## Native cores
 
@@ -144,6 +197,10 @@ The C++ core is the one NervLynx kept. The Rust core is on the `rust-core` branc
   `ros2 launch`, which would add a process of its own.
 - Latency is lower at ten times the rates, probably because the CPU has less time to go idle
   between messages. Compare within a table, not across them.
+- The ARM and x86 tables were measured before NervLynx's runtime was made cheaper (#10) and before
+  its C++ core existed (#11). [Native cores](#native-cores) shows what those change.
+- The two machines also differ in Python version and in who built ROS 2, so the difference
+  between them is not purely ARM against x86.
 - Every ROS 2 topic uses default QoS (reliable, depth 10) and a `SingleThreadedExecutor`.
 
 ## What this does not measure
@@ -154,8 +211,11 @@ also does things NervLynx does not (SLAM, Nav2, RViz, a large driver ecosystem),
 
 ## Run it yourself
 
-Linux only. Any ROS 2 Jazzy install should work; with an apt install, skip the first two
-commands and `source /opt/ros/jazzy/setup.bash` instead.
+The `ros2-comparison` workflow in the Actions tab repeats the ARM run on a free GitHub runner.
+
+On your own machine it needs Linux. Any ROS 2 Jazzy install should work; with an apt install,
+skip the first two commands and `source /opt/ros/jazzy/setup.bash` instead. Install both
+`ros-jazzy-rmw-fastrtps-cpp` and `ros-jazzy-rmw-cyclonedds-cpp`.
 
 ```bash
 micromamba create -n ros2 -c robostack-jazzy -c conda-forge \
