@@ -29,7 +29,7 @@ This document is a **high-level** threat model for NervLynx as a library and ref
 | Replay of stale commands | Application-level sequence checks and mission state; NervLynx provides tracing hooks, not mission semantics. The live drive node also ignores commands older than its deadman window and after an e-stop clear. |
 | Unauthorized teleop on a shared network | Keep control off unless needed, set `--control-token`, restrict `--control-topic`, and put the robot on an isolated network or VPN; the token is not a substitute for TLS. |
 | Denial of service via e-stop | Intentional: anyone who can reach the dashboard can stop the robot. Firewall the port if that is unacceptable. |
-| Actuators left running after a crash or hang | Drive deadman, latched e-stop, stall guard thread with `hard_stop()`, and stop-on-shutdown; hardware e-stops and power cut-offs remain required for real robots. |
+| Actuators left running after a crash or hang | Drive deadman, latched e-stop, stall guard thread with `hard_stop()`, and stop-on-shutdown. None of these work once the whole process is killed or frozen, so hardware e-stops and power cut-offs remain required for real robots. |
 
 ## Out of scope for this repo
 
