@@ -26,6 +26,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 NODES = ("imu", "lidar", "obstacle", "controller", "motors")
 IMU_HZ, SCAN_HZ = 100, 10
+# Always set: with it unset, ROS 2 quietly falls back to another middleware if Fast DDS is missing.
+FASTDDS = {"RMW_IMPLEMENTATION": "rmw_fastrtps_cpp"}
 CYCLONE = {"RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp"}
 
 
@@ -112,7 +114,7 @@ def run_once(variant: Variant, args: argparse.Namespace, scale: float) -> dict[s
   with tempfile.TemporaryDirectory(prefix="nlx-ros2-") as tmp:
     work = Path(tmp)
     out = work / "latency.json"
-    env = {**os.environ, "BENCH_SCALE": f"{scale:g}", "BENCH_OUT": str(out), "ROS_LOG_DIR": str(work / "ros"), **dict(variant.env)}
+    env = {**os.environ, "BENCH_SCALE": f"{scale:g}", "BENCH_OUT": str(out), "ROS_LOG_DIR": str(work / "ros"), **FASTDDS, **dict(variant.env)}
     env["ROS_AUTOMATIC_DISCOVERY_RANGE"] = "LOCALHOST"
     env["ROS_DOMAIN_ID"] = str(args.domain_id)
     if variant.kind == "nervlynx":  # keep the sourced ROS 2 out of NervLynx's Python
@@ -164,9 +166,10 @@ def run_once(variant: Variant, args: argparse.Namespace, scale: float) -> dict[s
 
 
 def machine() -> dict[str, object]:
-  cpu = re.search(r"model name\s*: (.*)", Path("/proc/cpuinfo").read_text())
+  lscpu = subprocess.run(["lscpu"], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"}).stdout
+  cpu = re.search(r"Model name:\s*(.*)", lscpu)  # /proc/cpuinfo has no model name on ARM
   return {
-    "cpu": cpu[1] if cpu else platform.processor(),
+    "cpu": cpu[1] if cpu else None,
     "cores": os.cpu_count(),
     "arch": platform.machine(),
     "kernel": platform.release(),
