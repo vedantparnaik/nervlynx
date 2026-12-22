@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         image: [raspios_lite_armhf_latest, raspios_oldstable_lite_armhf_latest]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # has qemu-user-static
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v5
@@ -45,12 +45,13 @@ jobs:
           path: wheels
       - name: Download the official image
         run: |
+          mkdir -p out
           sudo apt-get update -qq
           sudo apt-get install -yq qemu-user-static binfmt-support qemu-system-arm parted
           url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://downloads.raspberrypi.com/${{ matrix.image }})"
           curl -fsSL "$url" -o /tmp/pi.img.xz
           curl -fsSL "$url.sha256" | awk '{print $1"  /tmp/pi.img.xz"}' | sha256sum -c
-          mkdir -p out; basename "$url" > out/image.txt
+          basename "$url" > out/image.txt
           xz -d /tmp/pi.img.xz
       - name: Install and run NervLynx in it
         run: sudo deploy/pi/check_image.sh /tmp/pi.img out --wheels wheels --boot
