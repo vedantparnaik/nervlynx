@@ -14,11 +14,12 @@ From a prebuilt wheel (one per platform, built against Python's stable ABI, so i
 Python 3.10 and later): x86-64 and Arm Linux including 32-bit and 64-bit Raspberry Pi OS,
 macOS, and Windows.
 
-```bash
-pip install ./nervlynx_core_cpp     # or a wheel from the cpp-core workflow
-```
+On a Pi, the [installer](../deploy/pi/README.md) does this. Elsewhere, download the wheel for
+your machine from the [releases page](https://github.com/vedantparnaik/nervlynx/releases)
+and `pip install` it.
 
-Building from source needs a C++17 compiler and nothing else (no CMake, no pybind11).
+To build from source instead, you need a C++17 compiler and nothing else (no CMake, no
+pybind11): `pip install ./nervlynx_core_cpp`.
 
 ## Use
 

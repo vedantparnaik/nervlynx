@@ -9,6 +9,9 @@ on:
     tags: ["v*.*.*"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     strategy:
@@ -57,3 +60,24 @@ jobs:
         with:
           name: nervlynx-core-cpp-${{ matrix.os }}-${{ matrix.archs }}
           path: wheelhouse/*.whl
+
+  release:
+    needs: wheels
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}  # one platform failing must not hold back the rest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: nervlynx-core-cpp-*
+          path: dist
+          merge-multiple: true
+      - name: Attach the wheels to the release, once release.yml has created it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for _ in $(seq 30); do gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break; sleep 10; done
+          gh release upload "$GITHUB_REF_NAME" dist/*.whl --clobber
+          for arch in aarch64 armv7l; do ls dist/*"$arch".whl; done  # a Pi needs these two

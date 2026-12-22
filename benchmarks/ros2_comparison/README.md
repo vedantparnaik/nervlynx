@@ -125,6 +125,8 @@ At ten times the rates (median of 4 runs of 5 s):
 - **`rclcpp` still delivers a command soonest.** With either core NervLynx uses about as much
   CPU as `rclcpp` at the normal rates, and somewhat less at ten times.
 
+The C++ core is the one NervLynx kept. The Rust core is on the `rust-core` branch.
+
 ## How to read this
 
 - **"As shipped"** is plain `nervlynx run`, with its dashboard and trace recording on. The
