@@ -1,0 +1,21 @@
+[package]
+name = "nervlynx_core_rust"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.83"
+description = "NervLynx's runtime hot path in Rust"
+license = "MIT"
+publish = false
+
+[lib]
+name = "nervlynx_core_rust"
+crate-type = ["cdylib"]
+
+[dependencies]
+libc = "0.2"
+pyo3 = { version = "0.28", features = ["abi3-py310"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = "symbols"
