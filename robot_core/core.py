@@ -34,7 +34,8 @@ LATENCY_BUCKETS_S: tuple[float, ...] = (
   5.0,
 )
 
-NATIVE_MODULES = {"rust": "nervlynx_core_rust", "cpp": "nervlynx_core_cpp"}
+# In the order `auto` tries them. The Rust core was an experiment, kept on the rust-core branch.
+NATIVE_MODULES = {"cpp": "nervlynx_core_cpp", "rust": "nervlynx_core_rust"}
 
 
 def _load(name: str) -> ModuleType:

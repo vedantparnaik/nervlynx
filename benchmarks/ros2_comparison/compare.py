@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 NODES = ("imu", "lidar", "obstacle", "controller", "motors")
 IMU_HZ, SCAN_HZ = 100, 10
 CYCLONE = {"RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp"}
+PYTHON_CORE, RUST_CORE, CPP_CORE = ((("NERVLYNX_CORE", core),) for core in ("python", "rust", "cpp"))  # docs/NATIVE_CORE.md
 
 
 @dataclass(frozen=True)
@@ -40,12 +41,16 @@ class Variant:
 
 
 VARIANTS = (
-  Variant("nervlynx", "NervLynx, as shipped (dashboard + trace recording)", "nervlynx", 1, flags=("shipped",)),
-  Variant("nervlynx_bare", "NervLynx, no dashboard or recording", "nervlynx", 1),
+  Variant("nervlynx", "NervLynx, as shipped (dashboard + trace recording)", "nervlynx", 1, PYTHON_CORE, ("shipped",)),
+  Variant("nervlynx_rust", "NervLynx with the Rust core, as shipped", "nervlynx", 1, RUST_CORE, ("shipped", "native")),
+  Variant("nervlynx_cpp", "NervLynx with the C++ core, as shipped", "nervlynx", 1, CPP_CORE, ("shipped", "native")),
+  Variant("nervlynx_bare", "NervLynx, no dashboard or recording", "nervlynx", 1, PYTHON_CORE),
+  Variant("nervlynx_rust_bare", "NervLynx with the Rust core, no dashboard or recording", "nervlynx", 1, RUST_CORE, ("native",)),
+  Variant("nervlynx_cpp_bare", "NervLynx with the C++ core, no dashboard or recording", "nervlynx", 1, CPP_CORE, ("native",)),
   Variant("rclpy", "ROS 2 Python (rclpy)", "rclpy", 1),
   Variant("rclpy_events", "ROS 2 Python (rclpy), experimental EventsExecutor", "rclpy", 1, env=(("BENCH_EXECUTOR", "events"),)),
   Variant("rclcpp", "ROS 2 C++ (rclcpp), composed", "rclcpp", 1),
-  Variant("nervlynx_mesh", "NervLynx over its UDP mesh", "nervlynx", 5),
+  Variant("nervlynx_mesh", "NervLynx over its UDP mesh", "nervlynx", 5, PYTHON_CORE),
   Variant("rclpy_multi", "ROS 2 Python (rclpy)", "rclpy", 5),
   Variant("rclcpp_multi", "ROS 2 C++ (rclcpp)", "rclcpp", 5),
   Variant("rclpy_cyclone", "ROS 2 Python (rclpy), Cyclone DDS", "rclpy", 1, env=tuple(CYCLONE.items())),
@@ -193,11 +198,12 @@ def table(results: dict[str, list[dict[str, float]]]) -> str:
 
 def main() -> None:
   keys = [v.key for v in VARIANTS]
+  default = [v.key for v in VARIANTS if "native" not in v.flags]
   parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
   parser.add_argument("--nervlynx-bin", type=Path, required=True, help="bin/ of the virtualenv NervLynx is installed in.")
   parser.add_argument("--ros-python", default="python3", help="Python that can import rclpy.")
   parser.add_argument("--rover", type=Path, default=HERE / "rclcpp_rover" / "build" / "rover", help="The built rclcpp_rover.")
-  parser.add_argument("--only", nargs="+", choices=keys, default=keys, metavar="VARIANT", help=f"Variants to run: {', '.join(keys)}.")
+  parser.add_argument("--only", nargs="+", choices=keys, default=default, metavar="VARIANT", help=f"Variants to run: {', '.join(keys)}. Native cores must be named.")
   parser.add_argument("--scale", type=float, default=1.0, help="Multiply every rate (1 = 100 Hz IMU, 10 Hz LiDAR).")
   parser.add_argument("--repeats", type=int, default=5)
   parser.add_argument("--seconds", type=float, default=20.0, help="Measured time per run.")

@@ -11,7 +11,8 @@ curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/
 
 It installs the GPIO, I2C, serial, and camera libraries from apt; creates `~/.venv` with
 `--system-site-packages` so it can use them (Bookworm doesn't allow system-wide `pip`);
-installs NervLynx into it and puts it on your `PATH`; turns on I2C and SPI; adds you to
+installs NervLynx into it, with the prebuilt [C++ core](../../core_cpp/README.md)
+from the latest release when there is one, and puts it on your `PATH`; turns on I2C and SPI; adds you to
 the `gpio`, `i2c`, `spi`, `dialout`, `video`, and `audio` groups; lets your services start
 at boot (`loginctl enable-linger`); and ends with `nervlynx doctor`. Reboot once
 afterwards. Running it again upgrades NervLynx in place.
