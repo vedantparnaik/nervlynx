@@ -53,3 +53,15 @@ Names: `INTERFACE = 1`, `Counter`, `Gauge`, `Histogram`, `Waker`, `Slot`, `Topic
 - **Waker**: `set`, `clear`, `is_set`, `wait(timeout_s)`, plus `sleep_until_ns(target_ns)`:
   return at the target or as soon as it is set, without holding the GIL, waking short by a
   learned overshoot exactly as `SystemClock` does, with its outlier cap and its decay.
+
+## The C++ core
+
+[`core_cpp/`](../core_cpp/README.md) is the core NervLynx ships. Each
+release has a prebuilt wheel for 64-bit and 32-bit Raspberry Pi OS, x86-64 Linux, macOS,
+and Windows, and the [Pi installer](../deploy/pi/README.md) picks the right one, so a Pi
+never compiles it. A Rust core with the same interface measured level with it
+([numbers](../benchmarks/ros2_comparison/README.md#native-cores)); it is not released, and
+stays on the `rust-core` branch as a record.
+
+`tests/test_core_parity.py` checks that every installed core gives the same messages and
+faults as Python.

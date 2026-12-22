@@ -1,8 +1,8 @@
 """Skid-steer (differential) drive actuation for `LiveRuntime`.
 
 `SkidSteerDrive` turns `cmd.drive` messages into motor duty at a fixed control rate and
-guarantees the motors stop when commands go stale (deadman), when the e-stop latches, or
-when the runtime shuts down. The shaping stages exist because small DC gearmotors do not
+stops the motors when commands go stale (deadman), when the e-stop latches, or when the
+runtime shuts down. It cannot act once the process is killed or frozen. The shaping stages exist because small DC gearmotors do not
 behave linearly:
 
   floor   remap any non-zero request onto [min_duty, 1] so small commands still move

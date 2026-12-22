@@ -10,7 +10,8 @@ nervlynx sim
 ```
 
 Open http://127.0.0.1:9120/ and hold W/A/S/D. The motors stop as soon as you let go
-(the deadman), and E-STOP always works.
+(the deadman), and E-STOP works while NervLynx is running. On a real robot,
+keep a way to cut motor power by hand.
 
 ## Wiring (BCM pin numbers)
 

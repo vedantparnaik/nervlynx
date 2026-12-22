@@ -1,0 +1,87 @@
+name: cpp-core
+
+# The optional C++ core (core_cpp/): the whole test suite with it forced on, and
+# prebuilt abi3 wheels, so a Raspberry Pi installs it without a compiler.
+on:
+  pull_request:
+    paths: ["core_cpp/**", "robot_core/**", "tests/**", ".github/workflows/cpp-core.yml"]
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    env:
+      NERVLYNX_CORE: cpp
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install NervLynx and the C++ core
+        run: |
+          python -m pip install -U pip
+          pip install -e ".[dev]" ./core_cpp
+      - name: Every test, on the C++ core
+        run: pytest -q
+
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, archs: "x86_64"}
+          - {os: ubuntu-24.04-arm, archs: "aarch64"}
+          - {os: ubuntu-24.04-arm, archs: "armv7l"}  # 32-bit Raspberry Pi OS
+          - {os: macos-latest, archs: "arm64 x86_64"}  # x86_64 is tested under Rosetta
+          - {os: windows-latest, archs: "AMD64"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: docker/setup-qemu-action@v3  # some of GitHub's ARM machines can't run 32-bit programs
+        if: matrix.archs == 'armv7l'
+        with:
+          platforms: arm
+      - name: Build and test the wheel
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+        run: |
+          python -m pip install cibuildwheel==4.4.0
+          python -m cibuildwheel core_cpp --output-dir wheelhouse
+      - uses: actions/upload-artifact@v6
+        with:
+          name: nervlynx-core-cpp-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl
+
+  release:
+    needs: wheels
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}  # one platform failing must not hold back the rest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: nervlynx-core-cpp-*
+          path: dist
+          merge-multiple: true
+      - name: Attach the wheels to the release, once release.yml has created it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for _ in $(seq 30); do gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break; sleep 10; done
+          gh release upload "$GITHUB_REF_NAME" dist/*.whl --clobber
+          for arch in aarch64 armv7l; do ls dist/*"$arch".whl; done  # a Pi needs these two

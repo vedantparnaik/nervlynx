@@ -50,6 +50,31 @@ HOME_DIR="${HOME_DIR:-$HOME}"
 VENV="$HOME_DIR/.venv"
 as_user() { if [ "$(id -un)" = "$TARGET_USER" ]; then "$@"; else sudo -u "$TARGET_USER" -H "$@"; fi; }
 
+# The C++ core from the latest release, only ever as a prebuilt wheel: pip picks the one for
+# this machine, and nothing is compiled here.
+install_core() {
+  local links status=0
+  links="$(as_user mktemp -d)"
+  as_user "$VENV/bin/python" - "$links/index.html" 2>/dev/null <<'PY' || status=1
+import json, sys, urllib.request
+url = "https://api.github.com/repos/vedantparnaik/nervlynx/releases/latest"
+with urllib.request.urlopen(url, timeout=20) as reply:
+  assets = json.load(reply)["assets"]
+with open(sys.argv[1], "w") as page:
+  page.writelines(f'<a href="{a["browser_download_url"]}">{a["name"]}</a>\n' for a in assets if a["name"].endswith(".whl"))
+PY
+  if [ "$status" -eq 0 ]; then
+    as_user "$VENV/bin/pip" install --quiet --upgrade --no-deps --no-index --only-binary :all: \
+      --find-links "$links/index.html" nervlynx-core-cpp || status=1
+  fi
+  as_user rm -rf "$links"
+  if [ "$status" -eq 0 ]; then
+    say "Installed the prebuilt C++ core"
+  else
+    echo "No prebuilt C++ core for this machine yet; NervLynx will use its Python core, which does the same job."
+  fi
+}
+
 if ! has apt-get; then
   echo "This installer is for Raspberry Pi OS (or another Debian-based system with apt)." >&2
   exit 1
@@ -100,6 +125,7 @@ else
 fi
 say "Installing NervLynx ($SPEC)"
 as_user "$VENV/bin/pip" install --quiet --upgrade "$SPEC"
+install_core  # optional: without it NervLynx runs on its Python core
 case ",$WITH," in *,voice,*) as_user "$VENV/bin/pip" install --quiet --upgrade vosk || warn "vosk did not install; the voice node needs it" ;; esac
 
 PROFILE="$HOME_DIR/.profile"
