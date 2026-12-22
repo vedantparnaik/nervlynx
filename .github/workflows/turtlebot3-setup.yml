@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: [nervlynx, ros2_docker, ros2_apt, ros2_source]
+        route: [nervlynx, nervlynx_camera, ros2_docker, ros2_apt, ros2_source]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     steps:
@@ -26,7 +26,7 @@ jobs:
           python3 -m venv /tmp/nlx && /tmp/nlx/bin/pip install -q .
           mkdir -p /tmp/tuned out && gcc -shared -fPIC -o /tmp/tuned/udev_lds02.so benchmarks/turtlebot3/ros2_tuned/udev_lds02.c
           case "${{ matrix.route }}" in
-            nervlynx|ros2_docker) url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://downloads.raspberrypi.com/raspios_lite_arm64_latest)" ;;
+            nervlynx*|ros2_docker) url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://downloads.raspberrypi.com/raspios_lite_arm64_latest)" ;;
             *) dir=https://cdimage.ubuntu.com/releases/noble/release; url="$dir/$(curl -fsSL $dir/ | grep -o 'ubuntu-24.04[.0-9]*-preinstalled-server-arm64+raspi.img.xz' | sort -V | tail -1)" ;;
           esac
           curl -fsSL "$url" -o "$RUNNER_TEMP/pi.img.xz"

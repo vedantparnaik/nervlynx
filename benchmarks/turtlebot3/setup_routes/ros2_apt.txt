@@ -1,5 +1,7 @@
-# From Ubuntu Server 24.04 for Raspberry Pi. ROS 2's install guide, without its optional steps,
-# then ROBOTIS's released packages.
+# From Ubuntu Server 24.04 for Raspberry Pi. ROS 2's install guide, without its optional steps or
+# its full system upgrade, then ROBOTIS's released packages. The first line is the guide's own fix
+# for the Raspberry Pi image, without which ROS 2 doesn't install.
+sudo sed -i 's/^Suites: noble$/Suites: noble noble-updates noble-backports/' /etc/apt/sources.list.d/ubuntu.sources
 export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
 curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
 sudo dpkg -i /tmp/ros2-apt-source.deb

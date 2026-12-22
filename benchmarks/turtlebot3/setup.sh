@@ -13,7 +13,7 @@
 set -euo pipefail
 ROUTE="$1"; IMAGE="$(realpath "$2")"; mkdir -p "$3"; OUT="$(realpath "$3")"; REF="$4"
 HERE="$(cd "$(dirname "$0")" && pwd)"; LINES="$HERE/setup_routes/$ROUTE.txt"
-case "$ROUTE" in nervlynx|ros2_docker) WHO=pi ;; *) WHO=ubuntu ;; esac
+case "$ROUTE" in nervlynx*|ros2_docker) WHO=pi ;; *) WHO=ubuntu ;; esac
 
 ROOT="$(mktemp -d)"; ROBOT=/tmp/burger; IFACE="$(ip route show default | awk '{print $5; exit}')"
 truncate -s 14G "$IMAGE"
@@ -41,12 +41,14 @@ in_root() { chroot "$ROOT" su - "$WHO" -c "DEBIAN_FRONTEND=noninteractive bash -
 
 # The script each terminal types. The study's branch stands in for main until this is merged.
 strip() { sed -e 's/^@in //' -e "s#nervlynx/main/deploy/pi/install.sh | bash#nervlynx/$REF/deploy/pi/install.sh | NERVLYNX_REF=$REF bash#"; }
-grep -v '^#' "$LINES" | grep -vE '^@(robot|skip|docker|in)' | strip > "$ROOT/opt/study/setup.sh"
+# A reboot starts a new login shell, so what follows one is typed into a second script.
+grep -v '^#' "$LINES" | sed '/^@skip sudo reboot/,$d' | grep -vE '^@' | strip > "$ROOT/opt/study/setup1.sh"
+grep -v '^#' "$LINES" | sed '1,/^@skip sudo reboot/d' | grep -vE '^@' | strip > "$ROOT/opt/study/setup2.sh"
 
 "/tmp/nlx/bin/python" "$HERE/fake_burger.py" --dir "$ROBOT" --out "$OUT/burger-$ROUTE.json" & FAKE=$!
 sleep 1; chmod 666 "$(realpath $ROBOT/opencr)" "$(realpath $ROBOT/lidar)"
 
-if [ "$ROUTE" = nervlynx ]; then  # what the camera libraries add, before anything is installed
+if [ "$ROUTE" = nervlynx_camera ]; then  # what the camera libraries add, before anything is installed
   chroot "$ROOT" apt-get update -qq >/dev/null 2>&1
   for packages in "git rsync python3-venv python3-pip alsa-utils python3-gpiozero python3-lgpio python3-smbus2 python3-serial" \
                   "git rsync python3-venv python3-pip alsa-utils python3-gpiozero python3-lgpio python3-smbus2 python3-serial python3-picamera2 python3-opencv"; do
@@ -55,7 +57,7 @@ if [ "$ROUTE" = nervlynx ]; then  # what the camera libraries add, before anythi
 fi
 
 disk0=$(used); net0=$(received); t0=$SECONDS
-in_root /opt/study/setup.sh > "$OUT/log-$ROUTE.txt" 2>&1 || true
+for part in 1 2; do in_root "/opt/study/setup$part.sh" >> "$OUT/log-$ROUTE.txt" 2>&1 || true; done
 extra_disk=0
 if [ "$ROUTE" = ros2_docker ]; then
   # The container runs on this machine's own Docker, and its size is added.
@@ -68,14 +70,14 @@ fi
 sync; disk1=$(used); net1=$(received); setup_s=$((SECONDS - t0))
 
 # Start the robot. The ports are named because the imitation robot is not a USB device.
-if [ "$ROUTE" = nervlynx ]; then
+if [[ "$ROUTE" == nervlynx* ]]; then
   sed -i -e 's/backend: auto/backend: gpiozero/' -e "s#{port: auto}#{port: $ROBOT/opencr}#" -e "s#ld19, port: auto#ld19, port: $ROBOT/lidar#" "$ROOT/home/pi/burger/robot.yaml"
 fi
 n=0
 grep '^@robot' "$LINES" | sed 's/^@robot //' | while read -r line; do
   n=$((n + 1)); file="$ROOT/opt/study/robot$n.sh"
-  case "$line" in *robot.launch.py) line="LD_PRELOAD=/opt/study/udev_lds02.so BURGER_LIDAR=$ROBOT/lidar $line usb_port:=$ROBOT/opencr" ;; esac
-  { [ "$ROUTE" = nervlynx ] && echo 'cd ~/burger'
+  case "$line" in *robot.launch.py) line="env LD_PRELOAD=/opt/study/udev_lds02.so BURGER_LIDAR=$ROBOT/lidar $line usb_port:=$ROBOT/opencr" ;; esac
+  { [[ "$ROUTE" == nervlynx* ]] && echo 'cd ~/burger'
     [ "$ROUTE" = ros2_docker ] && echo 'source /opt/ros/jazzy/setup.bash'
     echo 'export TURTLEBOT3_MODEL=burger LDS_MODEL=LDS-02 ROS_LOG_DIR=/tmp'
     echo "timeout -s INT 40 $line"; } > "$file"
@@ -93,3 +95,4 @@ print(json.dumps({"route": route, "commands": int(commands), "download_mb": roun
 PY
 umount -R "$ROOT" 2>/dev/null || umount -lR "$ROOT" || true
 losetup -d "$LOOP" || true
+grep -q '"robot_moved": true' "$OUT/$ROUTE.json" || { echo "The robot did not move, so this route has no result."; exit 1; }
