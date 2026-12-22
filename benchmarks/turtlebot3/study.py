@@ -28,7 +28,8 @@ CGROUPS = Path("/sys/fs/cgroup")
 COMMAND_HZ = 10
 PASS_COMMANDS = 0.95
 VARIANTS = {
-  "nervlynx": "NervLynx",
+  "nervlynx": "NervLynx, as installed",
+  "nervlynx_tuned": "NervLynx, tuned (C++ core, no dashboard or recording)",
   "ros2": "ROS 2, as shipped",
   "ros2_tuned": "ROS 2, tuned (C++, Cyclone DDS)",
 }
@@ -60,13 +61,15 @@ def pss_mb(group: Path) -> float:
 
 def commands(variant: str, work: Path, args: argparse.Namespace) -> list[list[str]]:
   board, lidar = work / "burger" / "opencr", work / "burger" / "lidar"
-  if variant == "nervlynx":
+  if variant.startswith("nervlynx"):
     project = work / "nervlynx_burger"
     shutil.copytree(HERE / "nervlynx_burger", project, ignore=shutil.ignore_patterns("__pycache__", "logs"))
     config = project / "robot.yaml"
     text = config.read_text().replace("backend: auto", "backend: gpiozero")  # this isn't a Pi, but use the real drivers
     text = text.replace("plugin: opencr,", f"plugin: opencr, params: {{port: {board}}},").replace("model: ld19,", f"model: ld19, port: {lidar},")
     config.write_text(text)
+    if variant == "nervlynx_tuned":
+      return [[str(args.nervlynx_bin / "robot-core"), "run-live", str(config), "--no-server", "--no-record", "--run-dir", str(work / "run")]]
     return [[str(args.nervlynx_bin / "nervlynx"), "run", str(config), "--run-dir", str(work / "run")]]
   share = subprocess.run(["ros2", "pkg", "prefix", "--share", "turtlebot3_bringup"], check=True, capture_output=True, text=True).stdout.strip()
   params = Path(share) / "param" / "burger.yaml"
@@ -92,7 +95,8 @@ def run_once(variant: str, cap_mb: int | None, args: argparse.Namespace) -> dict
   env |= {"ROS_LOG_DIR": str(work / "ros"), "ROS_DOMAIN_ID": "30", "ROS_AUTOMATIC_DISCOVERY_RANGE": "LOCALHOST"}
   env["RMW_IMPLEMENTATION"] = "rmw_cyclonedds_cpp" if variant == "ros2_tuned" else "rmw_fastrtps_cpp"
   todo = commands(variant, work, args)
-  if variant == "nervlynx":
+  if variant.startswith("nervlynx"):
+    env["NERVLYNX_CORE"] = "cpp" if variant == "nervlynx_tuned" else "python"  # what the installer gives until a release has wheels
     env.pop("PYTHONPATH", None)
     env.pop("LD_LIBRARY_PATH", None)
   else:
