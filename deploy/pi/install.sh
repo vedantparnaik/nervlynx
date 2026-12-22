@@ -10,7 +10,7 @@
 # to upgrade.
 #
 # Options:
-#   --with camera,ai,voice,mesh   extras: camera libraries (about 330 MB to download), object
+#   --with camera,ai,voice,mesh   extras: camera libraries (about 350 MB to download), object
 #                          detection (includes camera), on-robot voice, Zenoh mesh
 #   --hostname NAME        rename the Pi (reach it as NAME.local)
 #   --ref REF              NervLynx branch, tag, or commit (default: main)
