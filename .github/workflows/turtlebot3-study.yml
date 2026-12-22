@@ -73,7 +73,7 @@ jobs:
   # ROBOTIS's guide builds TurtleBot3's software on the Pi. Does that fit in a small board's memory?
   build:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - name: Install ROS 2 and fetch TurtleBot3's software
         run: |

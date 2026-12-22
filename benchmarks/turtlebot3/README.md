@@ -55,7 +55,14 @@ At the 512 MB cap, the median and range of five runs:
 
 ### Building ROS 2's TurtleBot3 software on the board
 
-ROBOTIS's guide builds from source on the Pi. With the 2 GB of swap it recommends, the build finished three times out of three at both the 1 GB and 512 MB caps. Without swap, all three attempts at each cap were stopped before finishing. The memory limit is the likely cause, and a second run that records it is in progress.
+ROBOTIS's guide builds from source on the Pi. Whether that fits depends on swap, which the guide recommends (2 GB) for a 2 GB board:
+
+| Swap | 1 GB cap | 512 MB cap |
+| --- | ---: | ---: |
+| 2 GB | 3 of 3 built | 2 of 2 built |
+| None | **0 of 3** | **0 of 3** |
+
+Every failure was the C++ compiler being killed for lack of memory. The sixth build with swap was cut off by the job's time limit. The two ROS 2 routes with released packages don't build anything, so this doesn't affect them.
 
 ## What this lets us say
 
@@ -73,6 +80,7 @@ It says nothing about speed or power on a real Pi, real motors, or the mapping, 
 
 - [`setup-2026-12-22.json`](results/setup-2026-12-22.json): [run](https://github.com/vedantparnaik/nervlynx/actions/runs/50999561249)
 - [`memory-2026-12-22.json`](results/memory-2026-12-22.json): [run](https://github.com/vedantparnaik/nervlynx/actions/runs/51023774190)
+- [`build-2026-12-22.json`](results/build-2026-12-22.json): the same run
 - [`memory-2026-12-22-shared-cache.json`](results/memory-2026-12-22-shared-cache.json): the first full [run](https://github.com/vedantparnaik/nervlynx/actions/runs/50997235142), replaced because libraries already loaded by earlier runs weren't counted against the caps. Passes and failures were the same.
 
 ROS 2 Jazzy with `rclcpp` 28.1.23, Fast DDS (`rmw` 8.4.5) and Cyclone DDS (`rmw` 2.2.4), Python 3.12.3, and ROBOTIS's `jazzy` branches: `turtlebot3` at `0def6a8`, `ld08_driver` at `f051f64`, `coin_d4_driver` at `149fae9`. The released-package routes used `turtlebot3` 2.3.7.

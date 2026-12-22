@@ -1,0 +1,13 @@
+[
+{"cap_mb": 1024, "swap_mb": 0, "built": false, "peak_mb": 1024, "oom_kills": 3},
+{"cap_mb": 1024, "swap_mb": 2048, "built": true, "peak_mb": 1024, "oom_kills": 0},
+{"cap_mb": 512, "swap_mb": 0, "built": false, "peak_mb": 512, "oom_kills": 3},
+{"cap_mb": 512, "swap_mb": 2048, "built": true, "peak_mb": 512, "oom_kills": 0},
+{"cap_mb": 1024, "swap_mb": 0, "built": false, "peak_mb": 1024, "oom_kills": 3},
+{"cap_mb": 1024, "swap_mb": 2048, "built": true, "peak_mb": 1024, "oom_kills": 0},
+{"cap_mb": 512, "swap_mb": 0, "built": false, "peak_mb": 512, "oom_kills": 3},
+{"cap_mb": 512, "swap_mb": 2048, "built": true, "peak_mb": 512, "oom_kills": 0},
+{"cap_mb": 1024, "swap_mb": 0, "built": false, "peak_mb": 1024, "oom_kills": 2},
+{"cap_mb": 1024, "swap_mb": 2048, "built": true, "peak_mb": 1024, "oom_kills": 0},
+{"cap_mb": 512, "swap_mb": 0, "built": false, "peak_mb": 512, "oom_kills": 4}
+]
