@@ -7,9 +7,6 @@ on:
     inputs:
       repeats: {default: "5"}
       seconds: {default: "120"}
-  push:
-    branches: ["turtlebot3-study"]
-    paths: ["benchmarks/turtlebot3/study.py", "benchmarks/turtlebot3/fake_burger.py", ".github/workflows/turtlebot3-study.yml"]
 
 permissions:
   contents: read

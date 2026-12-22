@@ -4,9 +4,6 @@ name: turtlebot3-setup
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["turtlebot3-study"]
-    paths: ["benchmarks/turtlebot3/setup*", "benchmarks/turtlebot3/setup_routes/*", ".github/workflows/turtlebot3-setup.yml"]
 
 permissions:
   contents: read
