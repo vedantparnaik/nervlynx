@@ -22,6 +22,7 @@ TEMPLATES: dict[str, Template] = {
   "teleop": Template("teleop", "drive from the dashboard with W/A/S/D (L298N)"),
   "follow-me": Template("follow-me", "follow a person with a camera and a person detector (L298N)"),
   "line-follower": Template("line-follower", "follow a dark line with 3 IR sensors + P-controller (L298N)"),
+  "turtlebot3": Template("turtlebot3", "TurtleBot3 Burger that stops for obstacles (OpenCR + LDS-02)"),
   "wall-follower": Template("wall-follower", "follow a right wall at a fixed distance + PD controller (HC-SR04 + L298N)"),
 }
 DEFAULT_TEMPLATE = "obstacle-avoider"

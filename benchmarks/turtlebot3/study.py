@@ -65,11 +65,10 @@ def pss_mb(group: Path) -> dict[str, float]:
 def commands(variant: str, work: Path, args: argparse.Namespace) -> list[list[str]]:
   board, lidar = work / "burger" / "opencr", work / "burger" / "lidar"
   if variant.startswith("nervlynx"):
-    project = work / "nervlynx_burger"
-    shutil.copytree(HERE / "nervlynx_burger", project, ignore=shutil.ignore_patterns("__pycache__", "logs"))
-    config = project / "robot.yaml"
+    subprocess.run([str(args.nervlynx_bin / "nervlynx"), "new", "burger-project", "--template", "turtlebot3", "--dir", str(work)], check=True, stdout=subprocess.DEVNULL)
+    config = work / "burger-project" / "robot.yaml"
     text = config.read_text().replace("backend: auto", "backend: gpiozero")  # this isn't a Pi, but use the real drivers
-    text = text.replace("plugin: opencr,", f"plugin: opencr, params: {{port: {board}}},").replace("model: ld19,", f"model: ld19, port: {lidar},")
+    text = text.replace("params: {port: auto}", f"params: {{port: {board}}}").replace("model: ld19, port: auto", f"model: ld19, port: {lidar}")
     config.write_text(text)
     if variant == "nervlynx_tuned":
       return [[str(args.nervlynx_bin / "robot-core"), "run-live", str(config), "--no-server", "--no-record", "--run-dir", str(work / "run")]]

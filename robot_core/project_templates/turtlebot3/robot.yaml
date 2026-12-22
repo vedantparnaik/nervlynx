@@ -1,0 +1,61 @@
+name: __PROJECT_NAME__
+description: >
+  A TurtleBot3 Burger that drives forward and stops for obstacles, like ROBOTIS's own
+  obstacle detection example.
+  Try it in the simulator:  nervlynx sim   (then open http://127.0.0.1:9120/)
+  On the Raspberry Pi:      nervlynx run
+
+safety:
+  stale_after_s: 0.5
+
+hardware:
+  backend: auto                  # the real robot on a Raspberry Pi, a mock everywhere else
+
+nodes:
+  # Your code: nodes/obstacle.py. Change the settings here or in the function.
+  - plugin: stop_for_obstacles
+    params: {stop_m: 0.5, speed_mps: 0.2}
+
+  # The robot itself: motors, encoders, IMU, and battery through the OpenCR board, and the
+  # LDS-02 scanner, which speaks the LD19's protocol. Both plug in over USB.
+  - name: base
+    plugin: opencr
+    only: robot
+    critical: true
+    params: {port: auto}
+  - name: scanner
+    plugin: lidar
+    only: robot
+    params: {model: ld19, port: auto, baud: 115200, range_min_m: 0.12, range_max_m: 8.0}
+  - name: odometry
+    plugin: wheel_odometry
+    only: robot
+    params: {encoder_topic: opencr.encoders, wheel_diameter_m: 0.066, ticks_per_rev: 4096, track_width_m: 0.16}
+
+  # A simulated robot about the same size, only in `nervlynx sim`.
+  - name: drive
+    plugin: skid_steer_drive
+    only: sim
+    rate_hz: 50
+    critical: true
+    params:
+      driver: l298n
+      max_speed: 0.5
+      left:
+        - {name: left, in1: 5, in2: 6, en: 12}
+      right:
+        - {name: right, in1: 20, in2: 21, en: 13}
+  - name: sim
+    plugin: skid_steer_sim
+    only: sim
+    rate_hz: 50
+    params:
+      world: {width_m: 4.0, height_m: 3.0}
+      start: [0.5, 1.5, 0.0]
+      lidar: {range_max_m: 8.0}
+
+test:
+  duration_s: 20
+  max_collisions: 0
+  min_distance_m: 1.5
+  max_node_errors: 0
