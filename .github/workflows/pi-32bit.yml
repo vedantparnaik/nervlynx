@@ -49,12 +49,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -yq qemu-user-static binfmt-support qemu-system-arm parted
           url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://downloads.raspberrypi.com/${{ matrix.image }})"
-          curl -fsSL "$url" -o /tmp/pi.img.xz
-          curl -fsSL "$url.sha256" | awk '{print $1"  /tmp/pi.img.xz"}' | sha256sum -c
+          curl -fsSL "$url" -o "$RUNNER_TEMP/pi.img.xz"
+          curl -fsSL "$url.sha256" | awk -v f="$RUNNER_TEMP/pi.img.xz" '{print $1"  "f}' | sha256sum -c
           basename "$url" > out/image.txt
-          xz -d /tmp/pi.img.xz
+          xz -d "$RUNNER_TEMP/pi.img.xz"
       - name: Install and run NervLynx in it
-        run: sudo deploy/pi/check_image.sh /tmp/pi.img out --wheels wheels --boot
+        run: sudo deploy/pi/check_image.sh "$RUNNER_TEMP/pi.img" out --wheels wheels --boot
       - name: Summary
         if: always()
         run: |

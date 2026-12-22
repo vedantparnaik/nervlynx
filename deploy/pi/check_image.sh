@@ -39,7 +39,7 @@ mount "${LOOP}p1" "$ROOT/boot/firmware"
 mount -t proc proc "$ROOT/proc"
 mount -t sysfs sys "$ROOT/sys"
 mount --bind /dev "$ROOT/dev"
-mount -t devpts devpts "$ROOT/dev/pts" 2>/dev/null || true
+mount --bind /dev/pts "$ROOT/dev/pts"
 rm -f "$ROOT/etc/resolv.conf"; cat /etc/resolv.conf > "$ROOT/etc/resolv.conf"
 
 # sudo drops the environment, and with it the choice of CPU.
@@ -106,7 +106,7 @@ su - pi -c 'export PATH=$HOME/.venv/bin:$PATH; nervlynx new boot --dir /tmp >/de
 nervlynx validate >/dev/null && echo "RESULT validate: ok"
 nervlynx sim --fast --duration-s 20 --strict --quiet >/dev/null && echo "RESULT simulated robot: ok"
 nervlynx sim --duration-s 10 --quiet >/dev/null && echo "RESULT live robot, real clock: ok"'
-echo "RESULT done"; sync; echo o > /proc/sysrq-trigger; sleep 30
+echo "RESULT done"; sync; echo b > /proc/sysrq-trigger; sleep 30
 PI
   chmod +x "$ROOT/home/pi/boot-check.sh"
   cp "$ROOT/boot/firmware/kernel7.img" "$ROOT/boot/firmware/bcm2709-rpi-2-b.dtb" "$OUT/"
