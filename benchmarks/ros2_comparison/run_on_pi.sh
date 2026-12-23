@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/benchmarks/ros2_comparison/run_on_pi.sh | sudo bash
 #
-# Works on any 64-bit Linux for ARM: everything is installed in an Ubuntu 24.04 folder (a chroot)
+# Works on any Linux with a 64-bit ARM kernel, even under a 32-bit system: everything is installed in an Ubuntu 24.04 folder (a chroot)
 # under /opt/nervlynx-bench, because that is what the official ROS 2 packages are built for. It
 # needs root, 4 GB of free disk, and about 75 minutes, and carries on if you disconnect. Leave the
 # Pi otherwise idle. Results: /opt/nervlynx-bench/results.tar.gz
@@ -34,7 +34,7 @@ unmount_all() {
 
 launch() {
   [ "$(id -u)" = 0 ] || die "run this as root (sudo)"
-  [ "$(dpkg --print-architecture 2>/dev/null || uname -m)" = arm64 ] || die "this needs a 64-bit ARM system; reinstall with a 64-bit image"
+  [ "$(uname -m)" = aarch64 ] || die "this needs a 64-bit ARM kernel; reinstall with a 64-bit image"
   [ -r /proc/self/schedstat ] && [ -r /proc/self/smaps_rollup ] || die "this kernel does not report per-thread CPU time or PSS"
   if [ -f "$DIR/pid" ] && kill -0 "$(cat "$DIR/pid")" 2>/dev/null; then
     die "already running; follow it with: tail -f $DIR/log.txt"
@@ -60,7 +60,7 @@ board_state() {
   echo "time: $(date -u +%FT%TZ)"
   echo "model: $(tr -d '\0' < /proc/device-tree/model 2>/dev/null || echo unknown)"
   echo "os: $(. /etc/os-release; echo "$PRETTY_NAME")"
-  echo "kernel: $(uname -r), page size $(getconf PAGESIZE)"
+  echo "kernel: $(uname -r) $(uname -m), page size $(getconf PAGESIZE)"
   echo "governor: $(cat "${GOVERNORS[0]}" 2>/dev/null || echo unknown)"
   echo "cpu_khz: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 2>/dev/null || echo unknown)"
   echo "temperature_mc: $(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo unknown)"

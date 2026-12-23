@@ -262,14 +262,14 @@ also does things NervLynx does not (SLAM, Nav2, RViz, a large driver ecosystem),
 ## On a Raspberry Pi
 
 We have no results from a Raspberry Pi yet. To make some, on a Pi 4 or newer with a 64-bit
-system, 4 GB of free disk, and nothing else running:
+kernel, 4 GB of free disk, and nothing else running:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/benchmarks/ros2_comparison/run_on_pi.sh | sudo bash
 ```
 
 It takes about 75 minutes and carries on if you disconnect. NervLynx and ROS 2 both run in an
-Ubuntu 24.04 folder, so any 64-bit system works. The results include the board's model,
+Ubuntu 24.04 folder, so the system around it can be any with a 64-bit kernel (`uname -m` says `aarch64`). The results include the board's model,
 temperature, clock speed, and whether it was throttled. The [script](run_on_pi.sh) says how to
 follow it and how to remove everything.
 
