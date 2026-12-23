@@ -5,7 +5,7 @@
 #
 # Works on any Linux with a 64-bit ARM kernel, even under a 32-bit system: everything is installed in an Ubuntu 24.04 folder (a chroot)
 # under /opt/nervlynx-bench, because that is what the official ROS 2 packages are built for. It
-# needs root, 4 GB of free disk, and about 75 minutes, and carries on if you disconnect. Leave the
+# needs root, 4 GB of free disk, and about an hour, and carries on if you disconnect. Leave the
 # Pi otherwise idle. Results: /opt/nervlynx-bench/results.tar.gz
 #
 # While it runs, the processor is held at full speed (the "performance" governor), then put back.
@@ -49,7 +49,7 @@ launch() {
   rm -f "$DIR/results.tar.gz"
   REF="$REF" QUICK="$QUICK" setsid nohup bash "$DIR/run_on_pi.sh" work > "$DIR/log.txt" 2>&1 < /dev/null &
   echo $! > "$DIR/pid"
-  echo "Started. It takes about 75 minutes, and you can disconnect."
+  echo "Started. It takes about an hour, and you can disconnect."
   echo "Progress: tail -f $DIR/log.txt"
   echo "It is finished when the last line says DONE. Results: $DIR/results.tar.gz"
 }
