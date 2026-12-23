@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "geometry_msgs/msg/twist_stamped.hpp"
+#include "rclcpp/experimental/executors/events_executor/events_executor.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/imu.hpp"
 #include "sensor_msgs/msg/laser_scan.hpp"
@@ -181,6 +182,12 @@ class MotorSink : public rclcpp::Node {
   rclcpp::Subscription<Range>::SharedPtr obstacle_sub_;
 };
 
+std::unique_ptr<rclcpp::Executor> make_executor() {
+  const char* choice = std::getenv("BENCH_EXECUTOR");
+  if (choice && std::string(choice) == "events") return std::make_unique<rclcpp::experimental::executors::EventsExecutor>();
+  return std::make_unique<rclcpp::executors::SingleThreadedExecutor>();
+}
+
 int main(int argc, char** argv) {
   rclcpp::init(argc, argv);
   std::vector<std::string> names(argv + 1, argv + argc);
@@ -188,7 +195,7 @@ int main(int argc, char** argv) {
   if (composed) names = {"imu", "lidar", "obstacle", "controller", "motors"};
   const auto options = rclcpp::NodeOptions().use_intra_process_comms(composed);
 
-  rclcpp::executors::SingleThreadedExecutor executor;
+  const auto executor = make_executor();
   std::vector<rclcpp::Node::SharedPtr> nodes;
   std::shared_ptr<MotorSink> sink;
   for (const auto& name : names) {
@@ -198,9 +205,9 @@ int main(int argc, char** argv) {
     else if (name == "controller") nodes.push_back(std::make_shared<Controller>(options));
     else if (name == "motors") nodes.push_back(sink = std::make_shared<MotorSink>(options));
     else return 2;
-    executor.add_node(nodes.back());
+    executor->add_node(nodes.back());
   }
-  executor.spin();
+  executor->spin();
   if (sink) sink->save();
   rclcpp::shutdown();
   return 0;

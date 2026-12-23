@@ -52,6 +52,7 @@ VARIANTS = (
   Variant("rclpy", "ROS 2 Python (rclpy)", "rclpy", 1),
   Variant("rclpy_events", "ROS 2 Python (rclpy), experimental EventsExecutor", "rclpy", 1, env=(("BENCH_EXECUTOR", "events"),)),
   Variant("rclcpp", "ROS 2 C++ (rclcpp), composed", "rclcpp", 1),
+  Variant("rclcpp_events", "ROS 2 C++ (rclcpp), composed, experimental EventsExecutor", "rclcpp", 1, env=(("BENCH_EXECUTOR", "events"),)),
   Variant("nervlynx_mesh", "NervLynx over its UDP mesh", "nervlynx", 5, PYTHON_CORE),
   Variant("rclpy_multi", "ROS 2 Python (rclpy)", "rclpy", 5),
   Variant("rclcpp_multi", "ROS 2 C++ (rclcpp)", "rclcpp", 5),
@@ -219,8 +220,8 @@ def main() -> None:
 
   chosen = [v for v in VARIANTS if v.key in args.only]
   results: dict[str, list[dict[str, float]]] = {v.key: [] for v in chosen}
-  for repeat in range(args.repeats):  # interleaved, so slow drift hits every variant alike
-    for variant in chosen:
+  for repeat in range(args.repeats):  # interleaved and alternating, so slow drift hits every variant alike
+    for variant in chosen if repeat % 2 == 0 else reversed(chosen):
       result = run_once(variant, args, args.scale)
       results[variant.key].append(result)
       print(f"repeat={repeat + 1} {variant.key} {json.dumps(result)}", file=sys.stderr, flush=True)
