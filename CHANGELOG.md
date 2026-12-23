@@ -9,11 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The Pi installer no longer installs the camera libraries unless you ask**, with `--with camera` or `--with ai`. They were about 350 MB of its 370 MB apt download on 64-bit Raspberry Pi OS Lite, and 1.4 GB of disk. `nervlynx doctor` says what to install when a camera is plugged in without them, and the ready-made SD card image still includes them.
 - A live robot uses less CPU: the executor no longer spins for an extra 0.2 ms before each tick on Linux, trace messages are encoded several times faster, and the trace is written in batches (still flushed every second) instead of waking a thread for each message.
 - The safety docs no longer say that no single failure leaves the motors running. Software cannot stop them once the whole NervLynx process is killed or frozen, or while a node is stuck in C code holding Python's lock; the docs now say so, and what to fit for it.
 
 ### Added
 
+- **TurtleBot3** (`plugin: opencr`, `robot_core/opencr.py`, `nervlynx new --template turtlebot3`): drives a TurtleBot3 Burger through the OpenCR board with ROBOTIS's own firmware, and publishes its encoders, IMU, and battery. Tested against a simulated board over a serial port, not yet on a real robot.
+- **TurtleBot3 study** ([benchmarks/turtlebot3](benchmarks/turtlebot3/README.md)): the same TurtleBot3 job on NervLynx and ROS 2, from a clean system image and under memory caps, with an imitation robot on ARM servers. NervLynx took fewer commands, a smaller download, and less disk. ROS 2 also fits in 512 MB, and a tuned ROS 2 setup uses slightly less memory.
 - **32-bit Raspberry Pi OS** ([deploy/pi/README.md](deploy/pi/README.md#32-bit-and-the-raspberry-pi-2)): the installer, test suite, templates, and a running robot are checked inside the official 32-bit images on an emulated Raspberry Pi 2, by the `pi-32bit` workflow. Not yet run on a real Pi 2. The installer explains that object detection needs a 64-bit system.
 - **Core interface** ([docs/NATIVE_CORE.md](docs/NATIVE_CORE.md)): the runtime's hot path sits behind one interface, so an optional compiled core can replace it, chosen with `NERVLYNX_CORE`. Pure Python stays the default and the reference, and every safety decision stays in Python. `/stats` and `report.json` show which core ran.
 - **C++ core** ([core_cpp](core_cpp/README.md), optional): the hot path in C++, with prebuilt wheels on each release, which the Pi installer uses when there is one. At ten times the usual rates it used about a third less CPU than the Python core ([measurements](benchmarks/ros2_comparison/README.md#native-cores)); at normal rates the difference is small.

@@ -8,6 +8,7 @@ Scripts used locally and in CI to measure runtime performance and validate deter
 | `check_deterministic_replay.py` | Compare generated trace output against a fixture (`tests/fixtures/replay/`). |
 | `ros2_comparison/` | The same small rover job on NervLynx and ROS 2: memory, CPU, latency, install size ([results](ros2_comparison/README.md)). |
 | `ros2_comparison/break_the_robot/` | How long the motors keep power on each when a node, a process, or a sensor fails ([results](ros2_comparison/break_the_robot/README.md)). |
+| `turtlebot3/` | A TurtleBot3 Burger's job on NervLynx and ROS 2: setup from a clean image, and small memory caps ([results](turtlebot3/README.md)). |
 | `baselines/` | Versioned JSON baselines for CI regression checks (see `baselines/README.md`). |
 
 ## Local usage

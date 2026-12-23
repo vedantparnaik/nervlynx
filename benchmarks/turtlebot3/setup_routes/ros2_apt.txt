@@ -1,0 +1,17 @@
+# From Ubuntu Server 24.04 for Raspberry Pi. ROS 2's install guide, without its optional steps or
+# its full system upgrade, then ROBOTIS's released packages. The first line is the guide's own fix
+# for the Raspberry Pi image, without which ROS 2 doesn't install.
+sudo sed -i 's/^Suites: noble$/Suites: noble noble-updates noble-backports/' /etc/apt/sources.list.d/ubuntu.sources
+export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb
+sudo apt update
+sudo apt install ros-jazzy-ros-base ros-jazzy-turtlebot3-bringup ros-jazzy-turtlebot3-example ros-jazzy-ld08-driver
+echo 'source /opt/ros/jazzy/setup.bash; export TURTLEBOT3_MODEL=burger LDS_MODEL=LDS-02' >> ~/.bashrc
+source ~/.bashrc
+sudo sed -i 's/enable_stamped_cmd_vel: true/enable_stamped_cmd_vel: false/' /opt/ros/jazzy/share/turtlebot3_bringup/param/burger.yaml
+sudo cp /opt/ros/jazzy/share/turtlebot3_bringup/script/99-turtlebot3-cdc.rules /etc/udev/rules.d/
+@skip sudo reboot
+@robot ros2 launch turtlebot3_bringup robot.launch.py
+# In a second terminal
+@robot ros2 run turtlebot3_example turtlebot3_obstacle_detection

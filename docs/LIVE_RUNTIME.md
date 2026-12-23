@@ -200,6 +200,7 @@ used next to its report.
 | `camera`, `detector` | Pi or USB camera, and object detection on its frames | below |
 | `pca9685_servos` | Hobby servos on a PCA9685 board | below |
 | `wheel_odometry`, `esp32_link` | Odometry from encoders; motors and encoders on a microcontroller | below, [ESP32_LINK.md](ESP32_LINK.md) |
+| `opencr` | A TurtleBot3 base through its OpenCR board: motors, encoders, IMU, battery. Tested against a simulated board, not yet a real one | `robot_core/opencr.py`, `nervlynx new --template turtlebot3` |
 | `skid_steer_sim`, `scripted_drive` | The simulator (world, sensors, people, cameras) and scripted commands | below |
 | `skills`, `agent`, `voice` | Named actions, plain-language and LLM agents, microphone and speaker | [AGENTS.md](AGENTS.md) |
 | `ros2_bridge` | Topics to and from ROS 2 | [ROS2.md](ROS2.md) |
