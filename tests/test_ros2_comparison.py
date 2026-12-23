@@ -58,6 +58,7 @@ def test_one_failed_run_does_not_lose_the_others(compare, tmp_path, monkeypatch)
 
   out = tmp_path / "out.json"
   monkeypatch.setattr(compare, "run_once", run_once)
+  monkeypatch.setattr(compare, "machine", dict)  # the real one needs Linux tools
   monkeypatch.setattr(sys, "argv", ["compare.py", "--nervlynx-bin", ".", "--only", "nervlynx", "rclpy", "--repeats", "2", "--output-json", str(out)])
   with pytest.raises(SystemExit, match="2 run"):
     compare.main()
