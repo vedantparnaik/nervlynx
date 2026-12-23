@@ -99,6 +99,7 @@ _USB_IDS: dict[str, tuple[str, str | None]] = {
   "10c4:ea60": ("CP210x USB-serial: an RPLidar or LD19 LiDAR, an ESP32 dev board, or another adapter", None),
   "1a86:7523": ("CH340 USB-serial: usually an Arduino or ESP32/ESP8266 clone", None),
   "1a86:55d4": ("CH9102 USB-serial: usually an ESP32 dev board", None),
+  "0483:5740": ("STM32 USB serial: an OpenCR board (TurtleBot3), or another STM32 board", "opencr"),
   "0403:6001": ("FTDI FT232 USB-serial adapter", None),
   "067b:2303": ("PL2303 USB-serial: often a GPS module", "gps_nmea"),
   "303a:1001": ("ESP32 with native USB (S2/S3/C3)", None),

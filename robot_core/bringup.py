@@ -40,13 +40,14 @@ HARDWARE_PLUGINS = {
   "wheel_encoder",
   "camera",
   "esp32_link",
+  "opencr",
   "pca9685_servos",
   "gps_nmea",
   "lidar",
   "wheel_odometry",
   "heartbeat",
 }
-SENSORS = {"hcsr04_range", "vl53l0x_range", "ir_line_sensors", "mpu6050_imu", "bno055_imu", "wheel_encoder", "gps_nmea", "lidar", "camera", "esp32_link"}
+SENSORS = {"hcsr04_range", "vl53l0x_range", "ir_line_sensors", "mpu6050_imu", "bno055_imu", "wheel_encoder", "gps_nmea", "lidar", "camera", "esp32_link", "opencr"}
 GRAVITY = 9.80665
 
 
@@ -105,6 +106,13 @@ def check_listen(name: str, plugin: str, seen: _Seen, status: dict[str, Any], li
     if not status.get("connected"):
       return r(FAIL, f"no answer from the board on {status.get('port')}", "check the USB cable, the port, and that the Link firmware is flashed")
     return r(PASS, f"connected, firmware {status.get('firmware')}, {status.get('rx')} lines received")
+  if plugin == "opencr":
+    if not status.get("connected"):
+      return r(FAIL, f"no answer from the board on {status.get('port')}", "check the OpenCR's power switch, the USB cable, and the port")
+    if not status.get("motors_ok"):
+      return r(FAIL, "the board can't reach its wheel motors", "check the motor cables and that the battery is charged")
+    volts = (status.get("battery") or {}).get("voltage_v")
+    return r(PASS, f"connected, battery {volts} V, {status.get('states')} readings")
   if plugin == "gps_nmea":
     if not status.get("sentences"):
       return r(FAIL, f"no NMEA sentences on {status.get('port')}", "check TX/RX are crossed, the baud rate, and the serial port is enabled")

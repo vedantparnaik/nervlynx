@@ -1,0 +1,6 @@
+# From Raspberry Pi OS Lite, 64-bit. deploy/pi/README.md.
+curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/pi/install.sh | bash
+@skip sudo reboot
+nervlynx new burger --template turtlebot3
+cd burger
+@robot nervlynx run

@@ -281,7 +281,9 @@ def test_stop_ends_a_real_time_run_promptly() -> None:
   rt.add_node("src", Source(), rate_hz=100)
   worker = threading.Thread(target=rt.run)
   worker.start()
-  time.sleep(0.2)
+  deadline = time.monotonic() + 10  # a slow machine may need longer than 0.06 s for six ticks
+  while rt.snapshot()["nodes"]["src"]["ticks"] <= 5 and time.monotonic() < deadline:
+    time.sleep(0.01)
   rt.stop()
   worker.join(timeout=2.0)
   assert not worker.is_alive()

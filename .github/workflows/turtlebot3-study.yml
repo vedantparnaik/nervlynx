@@ -1,0 +1,106 @@
+# Runs benchmarks/turtlebot3 on a GitHub-hosted ARM runner (free for public repositories):
+# a TurtleBot3 Burger's job on NervLynx and on ROS 2, with memory capped. Not a Raspberry Pi.
+name: turtlebot3-study
+
+on:
+  workflow_dispatch:
+    inputs:
+      repeats: {default: "5"}
+      seconds: {default: "120"}
+
+permissions:
+  contents: read
+
+jobs:
+  memory:
+    strategy:
+      fail-fast: false
+      matrix:
+        caps: ["1024", "512", "256", "128", "64", "32"]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - name: Add the ROS 2 package source
+        run: |
+          version=$(curl -fsSL https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
+          curl -fsSL -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${version}/ros2-apt-source_${version}.noble_all.deb"
+          sudo apt-get install -yq /tmp/ros2-apt-source.deb
+          sudo apt-get update -q
+          mkdir -p out
+          apt-cache policy ros-jazzy-turtlebot3-bringup ros-jazzy-turtlebot3-node ros-jazzy-turtlebot3-example ros-jazzy-ld08-driver ros-jazzy-turtlebot3 | tee out/apt.txt
+      - name: Install NervLynx
+        run: |
+          python3 -m venv /tmp/nlx
+          /tmp/nlx/bin/pip install -q . ./core_cpp pyserial
+      - name: Install ROS 2 and build TurtleBot3's software, following ROBOTIS's guide
+        run: |
+          sudo apt-get install -yq ros-jazzy-ros-base ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-cyclonedds-cpp python3-argcomplete python3-colcon-common-extensions libboost-system-dev build-essential \
+            ros-jazzy-hls-lfcd-lds-driver ros-jazzy-turtlebot3-msgs ros-jazzy-dynamixel-sdk ros-jazzy-xacro libudev-dev >/dev/null
+          mkdir -p ~/turtlebot3_ws/src && cd ~/turtlebot3_ws/src
+          for repo in turtlebot3 ld08_driver coin_d4_driver; do
+            git clone -q --depth 1 -b jazzy "https://github.com/ROBOTIS-GIT/$repo"
+            echo "$repo $(git -C "$repo" rev-parse HEAD)" | tee -a "$GITHUB_WORKSPACE/out/versions.txt"
+          done
+          rm -r turtlebot3/turtlebot3_cartographer turtlebot3/turtlebot3_navigation2
+          cd .. && source /opt/ros/jazzy/setup.bash
+          colcon build --symlink-install
+          cmake -S "$GITHUB_WORKSPACE/benchmarks/turtlebot3/ros2_tuned" -B /tmp/tuned && cmake --build /tmp/tuned
+          dpkg-query -W ros-jazzy-rclcpp ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-cyclonedds-cpp python3 | tee -a "$GITHUB_WORKSPACE/out/versions.txt"
+          lscpu > "$GITHUB_WORKSPACE/out/lscpu.txt"
+      - name: Measure
+        run: |
+          # The harness gets its own copy of Python, so that its memory isn't shared with the setups.
+          cp "$(readlink -f /usr/bin/python3)" /tmp/harness-python
+          source /opt/ros/jazzy/setup.bash && source ~/turtlebot3_ws/install/setup.bash
+          sudo -E env "PATH=$PATH" "PYTHONPATH=$PYTHONPATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" /tmp/harness-python benchmarks/turtlebot3/study.py \
+            --nervlynx-bin /tmp/nlx/bin --tuned /tmp/tuned --cap-mb ${{ matrix.caps }} \
+            --repeats ${{ inputs.repeats || '5' }} --seconds ${{ inputs.seconds || '120' }} --out out/arm64.json | tee out/table.md
+          cat out/table.md >> "$GITHUB_STEP_SUMMARY"
+      - name: What went wrong, if anything
+        if: always()
+        run: |
+          python3 -c "
+          import json
+          for r in json.load(open('out/arm64.json'))['runs']:
+            if 'log_tail' in r: print('==', r['variant'], r['cap_mb'], r['log_tail'])"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: turtlebot3-study-${{ strategy.job-index }}
+          path: out/
+
+  # ROBOTIS's guide builds TurtleBot3's software on the Pi. Does that fit in a small board's memory?
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - name: Install ROS 2 and fetch TurtleBot3's software
+        run: |
+          version=$(curl -fsSL https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
+          curl -fsSL -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${version}/ros2-apt-source_${version}.noble_all.deb"
+          sudo apt-get install -yq /tmp/ros2-apt-source.deb && sudo apt-get update -q
+          sudo apt-get install -yq ros-jazzy-ros-base python3-colcon-common-extensions libboost-system-dev build-essential \
+            ros-jazzy-hls-lfcd-lds-driver ros-jazzy-turtlebot3-msgs ros-jazzy-dynamixel-sdk ros-jazzy-xacro libudev-dev >/dev/null
+          mkdir -p ~/ws/src && cd ~/ws/src
+          for repo in turtlebot3 ld08_driver coin_d4_driver; do git clone -q --depth 1 -b jazzy "https://github.com/ROBOTIS-GIT/$repo"; done
+          rm -r turtlebot3/turtlebot3_cartographer turtlebot3/turtlebot3_navigation2
+          sudo fallocate -l 2G /mnt/swap2 && sudo chmod 600 /mnt/swap2 && sudo mkswap /mnt/swap2 && sudo swapon /mnt/swap2; free -m
+      - name: Build it under each cap
+        run: |
+          cd ~/ws && echo "cap swap result peak_mb" | tee /tmp/build.txt
+          cat > /tmp/build.sh <<'SH'
+          source /opt/ros/jazzy/setup.bash; cd ~/ws
+          colcon build --symlink-install --parallel-workers 1 --build-base "/tmp/b$1" --install-base "/tmp/i$1" > "/tmp/log$1" 2>&1; code=$?
+          group=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
+          echo "$2 $([ $code = 0 ] && echo built || echo failed) $(($(cat $group/memory.peak) / 1048576)) oom_kills=$(awk '/^oom_kill /{print $2}' $group/memory.events)" >> /tmp/build.txt
+          SH
+          n=0
+          for repeat in 1 2 3; do for cap in 1024 512; do for swap in 0 2048; do
+            n=$((n + 1)); echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
+            sudo systemd-run --scope -q -p MemoryMax=${cap}M -p MemorySwapMax=${swap}M -p OOMPolicy=continue --uid="$(id -u)" --setenv=HOME="$HOME" bash /tmp/build.sh $n "$cap $swap" || true
+            grep -c . /tmp/build.txt | grep -qx $((n + 1)) || echo "$cap $swap no result" >> /tmp/build.txt
+            tail -1 /tmp/build.txt; grep -hE "Killed|fatal error" /tmp/log$n | sort | uniq -c | head -3 || true; rm -rf /tmp/b$n /tmp/i$n
+          done; done; done
+          grep -hE "Killed|fatal error" /tmp/log* | sort | uniq -c | head
+          cat /tmp/build.txt >> "$GITHUB_STEP_SUMMARY"

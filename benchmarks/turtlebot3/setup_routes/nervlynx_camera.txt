@@ -1,0 +1,6 @@
+# The same with the camera libraries, which the installer always added before December 2026.
+curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/deploy/pi/install.sh | bash -s -- --with camera
+@skip sudo reboot
+nervlynx new burger --template turtlebot3
+cd burger
+@robot nervlynx run
