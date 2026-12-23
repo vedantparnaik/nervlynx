@@ -2,7 +2,7 @@
 
 **NervLynx takes less setup.** From a clean system image, it needed 5 commands, a 31 MB download, and 165 MB of disk to get a TurtleBot3 Burger driving. Across three ROS 2 routes, the lowest figures were 10 commands, 348 MB, and 1,378 MB. **ROS 2 does fit on a small board:** it did the same job in 512 MB, and in 128 MB. As installed, NervLynx used about a fifth of its memory, but a tuned ROS 2 setup used slightly less than NervLynx.
 
-Measured on 22 December 2026 on GitHub-hosted ARM servers. **No Raspberry Pi and no real robot was used.** The [rules](https://claude.ai/artifact/JisKUq1QwUfHPTLgoCf5SC) were written before the measured runs, and list every change made since.
+Measured on 22 December 2026 on GitHub-hosted ARM servers. **No Raspberry Pi and no real robot was used.** The [rules](RULES.md) were written before the measured runs, and list every change made since. Nobody outside the project has reviewed them yet.
 
 ## The job
 
