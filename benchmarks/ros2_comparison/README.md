@@ -259,6 +259,20 @@ Real sensors, camera images, networks between computers, or real-time guarantees
 also does things NervLynx does not (SLAM, Nav2, RViz, a large driver ecosystem), and
 [the bridge](../../docs/ROS2.md) lets a robot use both.
 
+## On a Raspberry Pi
+
+We have no results from a Raspberry Pi yet. To make some, on a Pi 4 or newer with a 64-bit
+system, 4 GB of free disk, and nothing else running:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/benchmarks/ros2_comparison/run_on_pi.sh | sudo bash
+```
+
+It takes about 75 minutes and carries on if you disconnect. NervLynx and ROS 2 both run in an
+Ubuntu 24.04 folder, so any 64-bit system works. The results include the board's model,
+temperature, clock speed, and whether it was throttled. The [script](run_on_pi.sh) says how to
+follow it and how to remove everything.
+
 ## Run it yourself
 
 The `ros2-comparison` workflow in the Actions tab repeats the ARM run on a free GitHub runner.
