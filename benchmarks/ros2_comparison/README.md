@@ -15,7 +15,9 @@ These compare plain `nervlynx run` with ROS 2 on its default settings, every nod
   narrows the memory gap (52 MB on both).
 - **Against ROS 2 in C++, ROS 2 wins.** Composed `rclcpp` used about half the CPU or less,
   with latency several times lower. Memory was about level, and with Cyclone DDS `rclcpp`
-  used about half as much.
+  used about half as much. These are NervLynx's Python core. With its optional C++ core and no
+  dashboard or recording, it used less CPU than `rclcpp`'s default executor, but more than
+  `rclcpp`'s experimental one ([on ARM](#the-c-core-on-arm)).
 - **With one process per node**, NervLynx's mesh uses 14 to 37% less memory than `rclpy`, and
   `rclcpp` beats both clearly.
 - **NervLynx is the smaller install**: 22 to 26 MB, against about 310 MB for a minimal ROS 2
@@ -142,7 +144,7 @@ a trimmed ROS 2 image can be smaller.
 
 NervLynx can run its hot path in a compiled core ([docs/NATIVE_CORE.md](../../docs/NATIVE_CORE.md)).
 These runs compare the cores with each other and with composed `rclcpp`, on Python 3.13 and
-a different 4-core Xeon VM from the tables above, so compare only within this section.
+a different 4-core Xeon VM from the tables above, so compare only within these two tables.
 Rows are without dashboard and recording, like the ROS 2 row, unless they say "as shipped".
 
 At the normal rates (median of 6 runs of 5 s):
@@ -176,9 +178,57 @@ At ten times the rates (median of 4 runs of 5 s):
 - **Most of the saving is in the Python code**, not in a compiled core.
 - **Rust and C++ are level**: the difference between them is smaller than between runs.
 - **`rclcpp` still delivers a command soonest.** With either core NervLynx uses about as much
-  CPU as `rclcpp` at the normal rates, and somewhat less at ten times.
+  CPU as `rclcpp` at the normal rates, and somewhat less at ten times. `rclcpp`'s lighter
+  `EventsExecutor` was not measured here; it is in the ARM tables below.
 
 The C++ core is the one NervLynx kept. The Rust core is on the `rust-core` branch.
+
+### The C++ core on ARM
+
+On the same kind of GitHub runner as the ARM tables above (4 cores of an Arm Neoverse-N2, a
+server chip, not a Raspberry Pi), with the official ROS 2 packages. Runs were interleaved, with
+the order reversed every other round. NervLynx rows are without dashboard and recording, like
+the ROS 2 rows, unless they say "as shipped".
+
+At the normal rates (median of 10 runs of 10 s):
+
+| Variant | Memory (PSS) | CPU, one core (range) | IMU to motor p50 / p99 |
+| --- | ---: | ---: | ---: |
+| Python core | 32 MB | 0.66% (0.59 to 0.72) | 0.016 / 0.040 ms |
+| C++ core | 33 MB | 0.54% (0.42 to 0.62) | 0.010 / 0.031 ms |
+| Python core, as shipped | 32 MB | 1.11% (1.07 to 1.21) | 0.035 / 0.067 ms |
+| C++ core, as shipped | 34 MB | 0.92% (0.83 to 0.99) | 0.028 / 0.056 ms |
+| ROS 2 C++ (rclcpp), composed | 33 MB | 0.84% (0.79 to 0.90) | 0.007 / 0.017 ms |
+| ROS 2 C++ (rclcpp), composed, Cyclone DDS | 16 MB | 0.50% (0.48 to 0.54) | 0.007 / 0.019 ms |
+| ROS 2 C++ (rclcpp), composed, experimental EventsExecutor | 33 MB | 0.28% (0.27 to 0.29) | 0.004 / 0.017 ms |
+| ROS 2 Python (rclpy) | 67 MB | 17.82% (17.36 to 18.57) | 0.928 / 1.001 ms |
+
+At ten times the rates (median of 6 runs of 10 s):
+
+| Variant | Memory (PSS) | CPU, one core (range) | IMU to motor p50 / p99 |
+| --- | ---: | ---: | ---: |
+| Python core | 34 MB | 4.03% (3.87 to 4.20) | 0.015 / 0.027 ms |
+| C++ core | 35 MB | 2.18% (2.06 to 2.27) | 0.007 / 0.016 ms |
+| Python core, as shipped | 35 MB | 7.82% (7.52 to 7.98) | 0.030 / 0.047 ms |
+| C++ core, as shipped | 36 MB | 5.75% (5.48 to 5.89) | 0.021 / 0.034 ms |
+| ROS 2 C++ (rclcpp), composed | 33 MB | 6.76% (6.35 to 7.05) | 0.006 / 0.008 ms |
+| ROS 2 C++ (rclcpp), composed, Cyclone DDS | 16 MB | 3.87% (3.72 to 3.96) | 0.005 / 0.008 ms |
+| ROS 2 C++ (rclcpp), composed, experimental EventsExecutor | 33 MB | 1.85% (1.78 to 2.01) | 0.004 / 0.007 ms |
+| ROS 2 Python (rclpy) | 67 MB | 100.02% (100.01 to 100.03) | 0.860 / 1.037 ms |
+
+- **ROS 2 C++ can still use the least CPU.** With its experimental `EventsExecutor`, `rclcpp`
+  used about half the CPU of NervLynx's C++ core at the normal rates, and about 15% less at
+  ten times.
+- **Against `rclcpp`'s default executor, the C++ core used less CPU**: about a third less at the
+  normal rates and two thirds less at ten times, without dashboard and recording. As shipped it
+  used slightly more than default `rclcpp` at the normal rates, and slightly less at ten times.
+  Against Cyclone DDS it was level at the normal rates and used less at ten times.
+- **`rclcpp` delivers a command soonest** with either executor, though every C++ row is under
+  0.04 ms at the median.
+- A first run landed on a newer chip (Neoverse-V3) and did not include `EventsExecutor`. It
+  agrees with the points above, except that as shipped the C++ core came out level with default
+  `rclcpp` at the normal rates. Its results are in the
+  `arm64_cpp_core_first_run` files.
 
 ## How to read this
 
