@@ -1,12 +1,19 @@
 # NervLynx and ROS 2 on the same small job
 
-One small rover workload, written three times (NervLynx, `rclpy`, `rclcpp`) and run on two
-machines: an ARM server and an x86 server. **Neither is a Raspberry Pi.** A Pi is slower,
-and the gaps may differ there.
+One small rover workload, written three times (NervLynx, `rclpy`, `rclcpp`) and run on a
+[Raspberry Pi 4](#results-on-a-raspberry-pi-4), an ARM server, and an x86 server.
 
 ## In short
 
-These compare plain `nervlynx run` with ROS 2 on its default settings, every node in one process.
+**On a Raspberry Pi 4**, with every node in one process:
+
+- Plain `nervlynx run` used 4.1% of one core and 33 MB. ROS 2 in Python used 89.7% and 67 MB on
+  its default settings, and 9.8% with its experimental `EventsExecutor`.
+- ROS 2 in C++ used 2.8%, or 0.7% with its experimental `EventsExecutor`, and delivered commands
+  sooner than NervLynx in every matching setup.
+
+**On the two servers**, comparing plain `nervlynx run` with ROS 2 on its default settings, every
+node in one process:
 
 - **Against ROS 2 in Python**, NervLynx used much less memory (32 against 67 MB on ARM, 39
   against 68 MB on x86) and CPU (about a tenth on ARM, a third on x86), and its commands
@@ -22,7 +29,7 @@ These compare plain `nervlynx run` with ROS 2 on its default settings, every nod
   `rclcpp` beats both clearly.
 - **NervLynx is the smaller install**: 22 to 26 MB, against about 310 MB for a minimal ROS 2
   from the official packages.
-- At the normal rates every variant kept up: at least 98.7% of commands arrived in every run,
+- At the normal rates every variant kept up on the servers: at least 98.7% of commands arrived in every run,
   with a median latency under 2 ms.
 
 ## The job
@@ -32,7 +39,79 @@ the nearest obstacle ahead, a controller that answers every IMU reading with a d
 command, and a motor sink that records how old each message is when it arrives. That is
 220 messages a second.
 
-## Results on ARM
+## Results on a Raspberry Pi 4
+
+A Raspberry Pi 4 Model B (4 GB, 1.5 GHz) rented from Mythic Beasts, on 23 December 2026, with
+NervLynx at commit `bd3ff07`, its optional C++ core, the official ROS 2 Jazzy packages
+(`rclpy` 7.1.13, `rclcpp` 28.1.24), and Python 3.12. The variants ran in an Ubuntu 24.04 folder
+(chroot) on the host's 6.1 64-bit kernel, with the processor held at full speed. The clock read
+1.5 GHz in every sample (one a minute), the temperature peaked at 50 °C, and the board reported no
+throttling before or after. The host's disk is on the network, so NervLynx "as shipped", which records
+a trace, may differ from a Pi with an SD card. Each figure is the median of 5 runs of 10 s, after
+10 s of start-up. CPU stayed within 7% of the median in every variant except composed `rclcpp` with
+the `EventsExecutor`, where two runs were higher (0.8% and 1.8%, against 0.7%).
+
+### Pi 4, normal rates
+
+| Variant | Processes | Memory (PSS) | CPU, one core | IMU to motor p50 / p99 | Scan to motor p50 / p99 | Commands delivered |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NervLynx, as shipped (dashboard + trace recording) | 1 | 33 MB | 4.1% | 0.16 / 0.25 ms | 0.75 / 0.81 ms | 100% |
+| NervLynx with the C++ core, as shipped | 1 | 34 MB | 3.0% | 0.12 / 0.21 ms | 0.69 / 0.73 ms | 100% |
+| NervLynx, no dashboard or recording | 1 | 32 MB | 2.4% | 0.08 / 0.11 ms | 0.12 / 0.15 ms | 100% |
+| NervLynx with the C++ core, no dashboard or recording | 1 | 33 MB | 1.3% | 0.04 / 0.06 ms | 0.07 / 0.08 ms | 100% |
+| ROS 2 Python (rclpy) | 1 | 67 MB | 89.7% | 5.03 / 5.60 ms | 5.23 / 5.49 ms | 100% |
+| ROS 2 Python (rclpy), experimental EventsExecutor | 1 | 67 MB | 9.8% | 0.76 / 0.86 ms | 0.75 / 0.79 ms | 100% |
+| ROS 2 C++ (rclcpp), composed | 1 | 33 MB | 2.8% | 0.02 / 0.02 ms | 0.02 / 0.03 ms | 100% |
+| ROS 2 C++ (rclcpp), composed, experimental EventsExecutor | 1 | 33 MB | 0.7% | 0.01 / 0.01 ms | 0.02 / 0.02 ms | 100% |
+| NervLynx over its UDP mesh | 5 | 126 MB | 36.8% | 1.28 / 1.59 ms | 2.48 / 3.24 ms | 100% |
+| ROS 2 Python (rclpy) | 5 | 201 MB | 68.9% | 2.35 / 3.04 ms | 2.38 / 2.79 ms | 100% |
+| ROS 2 C++ (rclcpp) | 5 | 61 MB | 8.6% | 0.40 / 0.57 ms | 0.52 / 0.65 ms | 100% |
+| ROS 2 Python (rclpy), Cyclone DDS | 1 | 52 MB | 93.5% | 5.16 / 5.78 ms | 6.08 / 6.15 ms | 100% |
+| ROS 2 C++ (rclcpp), composed, Cyclone DDS | 1 | 16 MB | 1.7% | 0.02 / 0.02 ms | 0.03 / 0.04 ms | 100% |
+| ROS 2 Python (rclpy), Cyclone DDS | 5 | 172 MB | 70.4% | 2.20 / 3.52 ms | 2.51 / 3.64 ms | 100% |
+| ROS 2 C++ (rclcpp), Cyclone DDS | 5 | 30 MB | 5.2% | 0.25 / 0.37 ms | 0.37 / 0.53 ms | 100% |
+
+### Pi 4, ten times the rates (1000 Hz IMU, 100 Hz LiDAR)
+
+Median of 3 runs.
+
+| Variant | Processes | Memory (PSS) | CPU, one core | IMU to motor p50 / p99 | Scan to motor p50 / p99 | Commands delivered |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| NervLynx, as shipped (dashboard + trace recording) | 1 | 36 MB | 41.7% | 0.19 / 0.25 ms | 0.78 / 0.83 ms | 100% |
+| NervLynx with the C++ core, as shipped | 1 | 36 MB | 29.3% | 0.13 / 0.18 ms | 0.72 / 0.79 ms | 100% |
+| NervLynx, no dashboard or recording | 1 | 35 MB | 24.4% | 0.11 / 0.12 ms | 0.14 / 0.16 ms | 100% |
+| NervLynx with the C++ core, no dashboard or recording | 1 | 35 MB | 13.2% | 0.05 / 0.07 ms | 0.08 / 0.10 ms | 100% |
+| ROS 2 Python (rclpy) | 1 | 67 MB | 100.1% | 8.15 / 8.57 ms | 8.72 / 9.10 ms | 27% |
+| ROS 2 Python (rclpy), experimental EventsExecutor | 1 | 68 MB | 93.0% | 0.73 / 0.87 ms | 0.77 / 1.02 ms | 100% |
+| ROS 2 C++ (rclcpp), composed | 1 | 33 MB | 27.2% | 0.02 / 0.02 ms | 0.02 / 0.03 ms | 100% |
+| ROS 2 C++ (rclcpp), composed, experimental EventsExecutor | 1 | 33 MB | 7.4% | 0.01 / 0.01 ms | 0.01 / 0.02 ms | 100% |
+| NervLynx over its UDP mesh | 5 | 132 MB | 321.3% | 2.61 / 42.68 ms | 3.97 / 10.88 ms | 93% |
+| ROS 2 Python (rclpy) | 5 | 202 MB | 358.7% | 16.52 / 20.80 ms | 5.31 / 7.02 ms | 53% |
+| ROS 2 C++ (rclcpp) | 5 | 62 MB | 80.5% | 0.41 / 0.71 ms | 0.55 / 0.74 ms | 100% |
+| ROS 2 Python (rclpy), Cyclone DDS | 1 | 52 MB | 100.0% | 7.28 / 7.64 ms | 8.09 / 8.42 ms | 27% |
+| ROS 2 C++ (rclcpp), composed, Cyclone DDS | 1 | 17 MB | 17.1% | 0.02 / 0.02 ms | 0.02 / 0.03 ms | 100% |
+
+- **ROS 2 in Python on its default settings nearly filled a core at the normal rates**, and at ten
+  times the rates delivered 27% of the commands. NervLynx delivered over 99% in every one-process
+  run. The experimental `EventsExecutor` kept up too, using 93% of a core.
+- **ROS 2 in C++ delivered commands soonest in every matching setup**, and with its `EventsExecutor`
+  used the least CPU. NervLynx's C++ core, without dashboard and recording, used about half the CPU
+  of `rclcpp`'s default executor and about twice that of its `EventsExecutor`.
+- **NervLynx's mesh is its weak spot.** With one process per node at ten times the rates it used
+  more than three cores, lost 7% of the commands, and had a p99 delay of 43 ms. `rclcpp` lost none
+  and used less than one core. `rclpy` lost 47%.
+
+To repeat it on a Pi 4 or newer with a 64-bit kernel (`uname -m` says `aarch64`), 4 GB of free disk,
+`curl`, a correct clock, and nothing else running:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vedantparnaik/nervlynx/main/benchmarks/ros2_comparison/run_on_pi.sh | sudo bash
+```
+
+It takes about an hour and carries on if you disconnect. The [script](run_on_pi.sh) says how to
+follow it and how to remove everything.
+
+## Results on an ARM server
 
 NervLynx 0.2.0 (commit `e30c74f`) and the official ROS 2 Jazzy packages (`rclpy` 7.1.13, `rclcpp` 28.1.23), on
 Python 3.12, on a GitHub-hosted runner: 4 cores of an Arm Neoverse-N2, a server chip much
@@ -247,9 +326,9 @@ At ten times the rates (median of 6 runs of 10 s):
   `ros2 launch`, which would add a process of its own.
 - Latency is lower at ten times the rates, probably because the CPU has less time to go idle
   between messages. Compare within a table, not across them.
-- The ARM and x86 tables were measured before NervLynx's runtime was made cheaper (#10) and before
+- The ARM server and x86 tables were measured before NervLynx's runtime was made cheaper (#10) and before
   its C++ core existed (#11). [Native cores](#native-cores) shows what those change.
-- The two machines also differ in Python version and in who built ROS 2, so the difference
+- The two servers also differ in Python version and in who built ROS 2, so the difference
   between them is not purely ARM against x86.
 - Every ROS 2 topic uses default QoS (reliable, depth 10) and a `SingleThreadedExecutor`.
 

@@ -46,3 +46,22 @@ def test_percentile(compare):
   values = list(range(100, 0, -1))
   assert compare.percentile(values, 0.50) == 50
   assert compare.percentile(values, 0.99) == 99
+
+
+def test_one_failed_run_does_not_lose_the_others(compare, tmp_path, monkeypatch):
+  good = dict.fromkeys(("rss_mb", "pss_mb", "cpu_pct_of_one_core", "cmd_p50_us", "cmd_p99_us", "obstacle_p50_us", "obstacle_p99_us", "cmd_delivered_pct"), 1.0)
+
+  def run_once(variant, args, scale):
+    if variant.key == "rclpy":
+      raise compare.RunFailed("rclpy failed: crashed")
+    return good
+
+  out = tmp_path / "out.json"
+  monkeypatch.setattr(compare, "run_once", run_once)
+  monkeypatch.setattr(compare, "machine", dict)  # the real one needs Linux tools
+  monkeypatch.setattr(sys, "argv", ["compare.py", "--nervlynx-bin", ".", "--only", "nervlynx", "rclpy", "--repeats", "2", "--output-json", str(out)])
+  with pytest.raises(SystemExit, match="2 run"):
+    compare.main()
+  saved = json.loads(out.read_text(encoding="utf-8"))
+  assert saved["results"] == {"nervlynx": [good, good], "rclpy": []}
+  assert [f["repeat"] for f in saved["failures"]] == [1, 2]

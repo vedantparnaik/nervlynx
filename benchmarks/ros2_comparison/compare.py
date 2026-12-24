@@ -116,6 +116,27 @@ def percentile(values: list[int], q: float) -> float:
   return ordered[min(len(ordered) - 1, math.ceil(q * len(ordered)) - 1)]
 
 
+def stop(procs: list[subprocess.Popen], attempts: int = 6, wait_s: float = 10.0) -> None:
+  """Ctrl-C every process. Repeated, because rclpy now and then misses one and waits forever."""
+  for _ in range(attempts):
+    running = [p for p in procs if p.poll() is None]
+    for p in running:
+      p.send_signal(signal.SIGINT)
+    deadline = time.monotonic() + wait_s
+    for p in running:
+      try:
+        p.wait(timeout=max(0.0, deadline - time.monotonic()))
+      except subprocess.TimeoutExpired:
+        pass
+    if all(p.poll() is not None for p in procs):
+      return
+  raise RuntimeError(f"still running after {attempts} interrupts")
+
+
+class RunFailed(Exception):
+  """One run crashed, hung, or delivered nothing."""
+
+
 def run_once(variant: Variant, args: argparse.Namespace, scale: float) -> dict[str, float]:
   with tempfile.TemporaryDirectory(prefix="nlx-ros2-") as tmp:
     work = Path(tmp)
@@ -139,14 +160,11 @@ def run_once(variant: Variant, args: argparse.Namespace, scale: float) -> dict[s
       time.sleep(args.seconds)
       cpu1, t1 = cpu_ns(pids), time.monotonic_ns()
       memory = memory_mb(pids)
-      for p in procs:
-        p.send_signal(signal.SIGINT)
-      for p in procs:
-        p.wait(timeout=20)
+      stop(procs)
       logs = json.loads(out.read_text(encoding="utf-8"))
     except Exception as exc:
       log.seek(0)
-      raise SystemExit(f"{variant.key} failed: {exc}\n{log.read()[-4000:]}") from exc
+      raise RunFailed(f"{variant.key} failed: {exc}\n{log.read()[-4000:]}") from exc
     finally:
       for p in procs:
         if p.poll() is None:
@@ -163,7 +181,7 @@ def run_once(variant: Variant, args: argparse.Namespace, scale: float) -> dict[s
   for topic, hz in (("cmd", IMU_HZ), ("obstacle", SCAN_HZ)):
     lat = [l for r, l in zip(logs[topic]["received_ns"], logs[topic]["latency_ns"]) if t0 <= r < t1]
     if not lat:
-      raise SystemExit(f"{variant.key}: no {topic} messages arrived in the measured window")
+      raise RunFailed(f"{variant.key}: no {topic} messages arrived in the measured window")
     result[f"{topic}_delivered_pct"] = 100 * len(lat) / (hz * scale * window_s)
     result[f"{topic}_p50_us"] = percentile(lat, 0.50) / 1e3
     result[f"{topic}_p99_us"] = percentile(lat, 0.99) / 1e3
@@ -174,7 +192,9 @@ def run_once(variant: Variant, args: argparse.Namespace, scale: float) -> dict[s
 def machine() -> dict[str, object]:
   lscpu = subprocess.run(["lscpu"], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"}).stdout
   cpu = re.search(r"Model name:\s*(.*)", lscpu)  # /proc/cpuinfo has no model name on ARM
+  board = Path("/proc/device-tree/model")  # boards such as the Raspberry Pi name themselves here
   return {
+    "board": board.read_text().rstrip("\0") if board.exists() else None,
     "cpu": cpu[1] if cpu else None,
     "cores": os.cpu_count(),
     "arch": platform.machine(),
@@ -189,7 +209,7 @@ def table(results: dict[str, list[dict[str, float]]]) -> str:
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
   ]
   for variant in VARIANTS:
-    if variant.key not in results:
+    if not results.get(variant.key):
       continue
     mid = {k: statistics.median(run[k] for run in results[variant.key]) for k in results[variant.key][0]}
     rows.append(
@@ -215,14 +235,21 @@ def main() -> None:
   parser.add_argument("--domain-id", type=int, default=77, help="ROS_DOMAIN_ID, to stay clear of other ROS 2 processes.")
   parser.add_argument("--output-json", type=Path, default=None)
   args = parser.parse_args()
+  signal.signal(signal.SIGINT, signal.default_int_handler)  # a background shell ignores it, and children would inherit that
   args.nervlynx_bin = args.nervlynx_bin.absolute()  # not resolve(): venv scripts can be symlinks
   args.rover = args.rover.absolute()
 
   chosen = [v for v in VARIANTS if v.key in args.only]
   results: dict[str, list[dict[str, float]]] = {v.key: [] for v in chosen}
+  failures: list[dict[str, object]] = []
   for repeat in range(args.repeats):  # interleaved and alternating, so slow drift hits every variant alike
     for variant in chosen if repeat % 2 == 0 else reversed(chosen):
-      result = run_once(variant, args, args.scale)
+      try:
+        result = run_once(variant, args, args.scale)
+      except RunFailed as exc:  # keep the rest of a long benchmark
+        failures.append({"variant": variant.key, "repeat": repeat + 1, "error": str(exc)})
+        print(f"repeat={repeat + 1} {exc}", file=sys.stderr, flush=True)
+        continue
       results[variant.key].append(result)
       print(f"repeat={repeat + 1} {variant.key} {json.dumps(result)}", file=sys.stderr, flush=True)
   print(table(results))
@@ -236,10 +263,13 @@ def main() -> None:
       "machine": machine(),
       "generated_at_epoch_s": time.time(),
       "results": results,
+      "failures": failures,
     }
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(f"wrote_metrics_json={args.output_json}", file=sys.stderr)
+  if failures:
+    raise SystemExit(f"{len(failures)} run(s) failed: {', '.join(sorted({str(f['variant']) for f in failures}))}")
 
 
 if __name__ == "__main__":
