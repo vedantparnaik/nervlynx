@@ -552,7 +552,8 @@ circuit has not been tested on a real robot yet.
 
 If other nodes might crash or hang the process, run the drive as its own
 [mesh device](MESH.md), even on the same computer. Its deadman then outlives them, though
-not the drive's own process.
+not the drive's own process. Both are measured in
+[Break the robot](../benchmarks/ros2_comparison/break_the_robot/README.md).
 
 
 | Layer | Trigger | Effect |

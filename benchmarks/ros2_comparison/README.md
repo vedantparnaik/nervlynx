@@ -334,6 +334,8 @@ At ten times the rates (median of 6 runs of 10 s):
 
 ## What this does not measure
 
+What happens when something fails: that is [Break the robot](break_the_robot/README.md).
+
 Real sensors, camera images, networks between computers, or real-time guarantees. ROS 2
 also does things NervLynx does not (SLAM, Nav2, RViz, a large driver ecosystem), and
 [the bridge](../../docs/ROS2.md) lets a robot use both.

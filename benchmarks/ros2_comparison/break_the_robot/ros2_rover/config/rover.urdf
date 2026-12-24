@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<robot name="break_rover">
+  <link name="base_link"/>
+  <link name="left_wheel"/>
+  <link name="right_wheel"/>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/><child link="left_wheel"/><origin xyz="0 0.1 0"/><axis xyz="0 1 0"/>
+  </joint>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/><child link="right_wheel"/><origin xyz="0 -0.1 0"/><axis xyz="0 1 0"/>
+  </joint>
+  <ros2_control name="board" type="system">
+    <hardware><plugin>break_rover/BoardHardware</plugin></hardware>
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity"/><state_interface name="position"/><state_interface name="velocity"/>
+    </joint>
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity"/><state_interface name="position"/><state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>

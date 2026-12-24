@@ -1,0 +1,9 @@
+# Only the robot's geometry is set. cmd_vel_timeout is left at its default, 0.5 s;
+# break_robot.py appends the shorter one for the "protections on" variant.
+diff_drive_controller:
+  ros__parameters:
+    type: diff_drive_controller/DiffDriveController
+    left_wheel_names: [left_wheel_joint]
+    right_wheel_names: [right_wheel_joint]
+    wheel_separation: 0.2
+    wheel_radius: 0.05
